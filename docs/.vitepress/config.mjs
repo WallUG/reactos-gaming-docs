@@ -36,6 +36,7 @@ export default defineConfig({
       { text: 'Mapa del Sistema', link: '/mapa-sistema' },
       { text: 'Compatibilidad', link: '/dashboard/compatibilidad' },
       { text: 'Hardware', link: '/dashboard/hardware' },
+      { text: 'Compilar', link: '/dev/construir-inicio-a-fin' },
       { text: 'Roadmap', link: '/dashboard/roadmap' }
     ],
 
@@ -124,6 +125,7 @@ export default defineConfig({
         {
           text: 'Guía para Desarrolladores',
           items: [
+            { text: 'Construir de Inicio a Fin', link: '/dev/construir-inicio-a-fin' },
             { text: 'Empezar Aquí', link: '/dev/empezar-aqui' },
             { text: 'Entorno RosBE', link: '/dev/rosbe-entorno' },
             { text: 'Compilación con CMake / Ninja', link: '/dev/compilacion-cmake' },

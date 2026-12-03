@@ -87,6 +87,7 @@ Vista rápida de los avances principales de los últimos días. Puedes explorar 
 | **DWM y Compositor GPU** | Puertas G2/G3/G4 cerradas, superficies por HWND y escena persistente `milcore` | [Ver DWM](/gaming/dwm-compositor) |
 | **Chrome 158, Steam y VLC** | Arquitectura de soporte para navegador moderno, SteamCMD, Steam x32 y multimedia | [Ver Aplicaciones](/usermode/chrome-steam) |
 | **Hardware Real Validado** | Placa BIOSTAR H81MHV3, i3-4170 SMP 4 hilos, GT 710 WDDM, ALC662 y RTL8136/8168 | [Ver Hardware](/dashboard/hardware) |
+| **Compilar de Inicio a Fin** | Guía completa desde cero: RosBE, CMake/Ninja, flags NT6/WDDM/DWM, QEMU y USB real | [Abrir Guía de Compilación](/dev/construir-inicio-a-fin) |
 | **Hoja de Ruta y Puertas G1–G8** | Progreso real de las puertas de aceptación y versiones `1.0.0-beta`, `1.1.0` y `1.2.0` | [Ver Roadmap](/dashboard/roadmap) |
 
 ---

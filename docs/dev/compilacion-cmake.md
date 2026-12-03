@@ -1,20 +1,21 @@
 # Compilación con CMake
 
-Esta página documenta cómo compilar ReactOS Gaming con CMake, Ninja, GCC/MinGW y MSVC.
+Esta página documenta cómo compilar ReactOS Gaming con CMake, Ninja, GCC/MinGW y MSVC. Para el tutorial completo paso a paso (incluyendo instalación de RosBE, pruebas en QEMU y despliegue en PC física), consulta [Construir ReactOS Gaming de Inicio a Fin](/dev/construir-inicio-a-fin).
 
 ## Configuración de CMake
 
 ### Comando de Configuración (Linux/WSL con RosBE)
 
 ```bash
-export PATH=/home/demox/RosBE/i386/bin:/home/demox/RosBE/bin:$PATH
+export PATH="$HOME/RosBE/i386/bin:$HOME/RosBE/bin:$PATH"
 
-/home/demox/RosBE-CI/bin/cmake -G Ninja \
-  -S /home/demox/reactos-gaming -B /home/demox/build-gaming-debug \
+"$HOME/RosBE-CI/bin/cmake" -G Ninja \
+  -S "$HOME/reactos-gaming" -B "$HOME/build-reactos-gaming" \
   -DCMAKE_TOOLCHAIN_FILE=toolchain-gcc.cmake -DARCH=i386 \
-  -DCMAKE_BUILD_TYPE=Debug -DENABLE_CCACHE=0 -DDLL_EXPORT_VERSION=0x600 \
-  -DNT6_PRODUCT_VERSION=ON -DNT6_NVIDIA_DRIVER=ON \
-  -DENABLE_ROSTESTS=1 -DENABLE_ROSAPPS=1
+  -DCMAKE_BUILD_TYPE=Release -DDBG=ON -DKDBG=ON -DENABLE_CCACHE=1 \
+  -DDLL_EXPORT_VERSION=0x600 -DNT6_PRODUCT_VERSION=ON \
+  -DNT6_NVIDIA_DRIVER=ON -DNT6_REALTEK_HDA=ON -DNT6_REALTEK_NET=ON \
+  -DDWM=ON -DENABLE_ROSTESTS=1 -DENABLE_ROSAPPS=1
 ```
 
 ### Opciones de CMake Importantes
@@ -36,25 +37,25 @@ export PATH=/home/demox/RosBE/i386/bin:/home/demox/RosBE/bin:$PATH
 ### Compilar la ISO de Arranque
 
 ```bash
-ninja -C /home/demox/build-gaming-debug bootcd -j8
+ninja -C "$HOME/build-reactos-gaming" bootcd -j"$(nproc)"
 ```
 
 ### Compilar Solo el Kernel
 
 ```bash
-ninja -C /home/demox/build-gaming-debug ntoskrnl -j8
+ninja -C "$HOME/build-reactos-gaming" ntoskrnl -j"$(nproc)"
 ```
 
 ### Compilar Solo el Driver WDDM
 
 ```bash
-ninja -C /home/demox/build-gaming-debug dxgkrnl -j8
+ninja -C "$HOME/build-reactos-gaming" dxgkrnl -j"$(nproc)"
 ```
 
 ### Compilar Solo Win32k
 
 ```bash
-ninja -C /home/demox/build-gaming-debug win32k -j8
+ninja -C "$HOME/build-reactos-gaming" win32k -j"$(nproc)"
 ```
 
 ## Salida de la Compilación
@@ -70,7 +71,7 @@ ninja -C /home/demox/build-gaming-debug win32k -j8
 
 | Problema | Solución |
 |----------|----------|
-| `winnt.h` ausente | Usar `/home/demox/RosBE-CI/bin/cmake`, no el cmake del sistema. |
+| `winnt.h` ausente | Usar `"$HOME/RosBE-CI/bin/cmake"` (CMake de RosBE), no el cmake del sistema. |
 | ninja no recompila | El reloj de WSL2 puede invertir mtimes. Verificar por `strings`, no por hash ni fecha. Forzar con `touch` ante duda. |
 | `ENABLE_ROSTESTS=1` olvidado | El arnés de regresión informa suites perdidas en silencio. |
 

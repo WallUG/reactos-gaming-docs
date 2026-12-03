@@ -17,17 +17,17 @@ RosBE es el entorno de compilación oficial de ReactOS. Incluye GCC, MinGW, CMak
 ### En Linux (WSL2 / Ubuntu)
 
 1. Descargue RosBE-Unix desde la página de descargas de ReactOS.
-2. Extraiga el archivo en una ubicación adecuada (ej. `/home/demox/RosBE`).
+2. Extraiga el archivo en una ubicación adecuada (ej. `$HOME/RosBE`).
 3. Añada al PATH:
    ```bash
-   export PATH=/home/demox/RosBE/i386/bin:/home/demox/RosBE/bin:$PATH
+   export PATH="$HOME/RosBE/i386/bin:$HOME/RosBE/bin:$PATH"
    ```
 
 ## Verificación de la Instalación
 
 ```bash
 # Verificar que cmake de RosBE funciona
-/home/demox/RosBE-CI/bin/cmake --version
+"$HOME/RosBE-CI/bin/cmake" --version
 
 # Verificar que ninja está disponible
 ninja --version
@@ -47,14 +47,14 @@ i686-pc-reactos-gcc --version
 
 | Directorio | Contenido |
 |------------|-----------|
-| `/home/demox/RosBE/i386/bin/` | Herramientas de compilación para i386 (gcc, ld, etc.). |
-| `/home/demox/RosBE/bin/` | Herramientas generales de RosBE. |
-| `/home/demox/RosBE-CI/bin/cmake` | CMake de ReactOS CI (3.17). |
+| `$HOME/RosBE/i386/bin/` | Herramientas de compilación para i386 (gcc, ld, etc.). |
+| `$HOME/RosBE/bin/` | Herramientas generales de RosBE. |
+| `$HOME/RosBE-CI/bin/cmake` | CMake de ReactOS CI (3.17). |
 
 ## Problemas Comunes
 
 | Problema | Solución |
 |----------|----------|
-| `winnt.h` ausente | Usar `/home/demox/RosBE-CI/bin/cmake`, no el cmake del sistema. |
-| `gcc` no encontrado | Añadir `/home/demox/RosBE/i386/bin` al PATH. |
+| `winnt.h` ausente | Usar `"$HOME/RosBE-CI/bin/cmake"`, no el cmake del sistema. |
+| `gcc` no encontrado | Añadir `$HOME/RosBE/i386/bin` al PATH. |
 | `ninja` no encontrado | Instalar ninja o usar el de RosBE. |
