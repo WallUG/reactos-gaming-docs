@@ -1,56 +1,36 @@
-# OpenGL y Mesa 3D
+# OpenGL ICD (`nvoglv32.dll`) y Mesa LLVMpipe
 
-Esta página documenta el estado de OpenGL en ReactOS Gaming, incluyendo el ICD de NVIDIA y la pila Mesa 3D.
+<StatusBadge status="beta" label="NVIDIA ICD · Beta" /> <StatusBadge status="usable" label="Mesa Fallback · Usable" />
 
-## OpenGL ICD (nvoglv32.dll)
+<div class="callout good">
 
-El ICD (Installable Client Driver) de OpenGL de NVIDIA es el controlador de modo usuario que traduce llamadas OpenGL a comandos de la GPU:
+**Hito confirmado en hardware real (1 dic 2026):** los **programas 3D ya abren, renderizan y presentan directamente a través de OpenGL hardware** usando el ICD propietario `nvoglv32.dll` sobre la NVIDIA GeForce GT 710 (`GPU Caps Viewer / Tessellation`, `NvStereoUtilityOGL`), conviviendo en pantalla con el escritorio presentado 100% por GPU.
 
-| Componente | Estado | Detalle |
-|------------|--------|---------|
-| `nvoglv32.dll` | Carga correctamente | Se carga sin fallos de imports (ETW resuelto). |
-| `D3DKMTCreateDevice` | Funciona | Crea dispositivo de renderizado OpenGL. |
-| `D3DKMTCreateAllocation` | Funciona | Crea asignaciones de memoria para OpenGL. |
-| `D3DKMTCreateContext` | Funciona | Crea contextos de renderizado OpenGL. |
-| `D3DKMTRender` | Falla en Render #2 | `0xc00000e8` debido al contexto GR (Paso 15). |
-| `D3DKMTEscape` | Funciona | Escape `NVGL 0x05000013` para consultas de OpenGL. |
+</div>
 
-## Mesa 3D
+ReactOS Gaming 1.0.0 soporta **dos rutas complementarias** para OpenGL: aceleración 3D por hardware mediante el ICD propietario de NVIDIA sobre WDDM y un respaldo selectivo por software con Mesa LLVMpipe cuando no hay GPU acelerada.
 
-Mesa es una implementación de código abierto de OpenGL y Vulkan:
+---
 
-| Componente | Estado | Detalle |
-|------------|--------|---------|
-| Mesa OpenGL | No integrado | ReactOS no incluye Mesa 3D en esta rama. |
-| Gallium3D | No integrado | Arquitectura de controladores de Mesa. |
-| Softpipe / LLVMpipe | No implementado | Renderizador por CPU de Mesa. |
+## OpenGL Hardware ICD (`nvoglv32.dll` sobre NVIDIA GT 710)
 
-## Flujo de Renderizado OpenGL
+El ICD oficial del paquete NVIDIA 365.19 (`nvoglv32.dll`, md5 `9ac108f9ca9e3070bcd7e698122d3b6f`) viaja empaquetado en la ISO NVIDIA Release (`33871e80ae6`, 29 nov 2026) y se descubre dinámicamente a través de `KMTQAITYPE_UMOPENGLINFO`.
 
-```
-Aplicación OpenGL
-    ↓
-opengl32.dll (modo usuario)
-    ↓
-nvoglv32.dll (ICD de NVIDIA)
-    ↓
-D3DKMTCreateDevice / CreateAllocation / CreateContext
-    ↓
-D3DKMTRender (comandos OpenGL → comandos de GPU)
-    ↓
-dxgkrnl.sys (WDDM kernel)
-    ↓
-Miniport NVIDIA nvlddmkm.sys
-    ↓
-GPU GT 710
-```
+| Componente / Operación | Estado | Detalle verificado en GT 710 |
+|---|---|---|
+| **Carga de `nvoglv32.dll`** | <StatusBadge status="stable" /> | Resuelve 61 de 77 funciones `D3DKMT*` desde `gdi32.dll` (las 25 faltantes son sincronización/recursos compartidos D3D11). |
+| **`D3DKMTCreateDevice` / `Allocation` / `Context`** | <StatusBadge status="usable" /> | Context Save Area promovido tras `OpenAllocation` (`grctx=0x40020004` y `0x40640004`). |
+| **`D3DKMTRender` (`Patch` + `SubmitCommand`)** | <StatusBadge status="beta" /> | Renders consecutivos complejos (`alloc=26 patch=62 dma=132`) exitosos. Quedan 4 fallos `0xc00000e8` en `ST_VA_UPDATE` en estudio (P5). |
+| **`D3DKMTPresent` (Blit directo y vía DWM)** | <StatusBadge status="beta" /> | **1,265** (P0), **442** (P1), **564** y **545** (G2) `Present -> 0x0` con coordenadas cliente (`Wnd->rcClient`), clipping, resize y pantalla completa. |
+| **Aplicaciones verificadas** | <StatusBadge status="beta" /> | **GPU Caps Viewer / Tessellation** (triángulo 3D + matrices reales) y **NvStereoUtilityOGL** renderizando simultáneamente en GT 710. |
+| **Cierre / Teardown de contexto** | <StatusBadge status="alpha" /> | `GPU_Caps_Viewer` mantiene un crash `nvoglv32+0xa0820c` (lectura `0x9c0` en hilo trabajador `MAKE_CURRENT_ASYNC`); en diagnóstico activo con sondas `__wglImpCreateDc` (`NVOpenGLPbuffer`, commit `aab6d3f3e9b`). |
 
-## Bloqueo Actual
+---
 
-El bloqueo principal es el **Paso 15: `ROBUST_CHANNEL_GR_FAULT_DURING_CTXSW`** (`ErrorType=0x2c`). Cuando `nvoglv32.dll` intenta crear un contexto temporal o renderizar, el driver de NVIDIA falla al cargar el buffer de contexto GR en el VAS del canal, produciendo `0xc00000e8` en `D3DKMTRender`.
+## Mesa 3D LLVMpipe (Respaldo Selectivo por Software)
 
-## Limitaciones Conocidas
+A diferencia de versiones anteriores, ReactOS Gaming soporta compilar e integrar `mesa_llvmpipe.dll` como respaldo opcional (`-DNT6_MESA_DIR`) **sin sobrescribir `opengl32.dll` ni interferir con ICDs hardware**:
 
-- `nvoglv32.dll` carga y llega a `D3DKMTRender`, pero no puede completar operaciones de renderizado 3D.
-- No hay implementación de Mesa 3D como alternativa de software.
-- OpenGL 1.2 es el mínimo requerido por muchas aplicaciones; actualmente no se alcanza.
+- `dll/opengl/opengl32/icdload.c` prioriza siempre el ICD hardware WDDM (`nvoglv32.dll` cuando existe adaptador NVIDIA).
+- Si no hay ICD hardware, ofrece respaldo Mesa LLVMpipe, **excepto** para procesos Chromium (`chrome.exe`, `msedge.exe`, `brave.exe`), donde se excluye automáticamente (`4f52a87935d`, 27 nov) porque el software rasterizer de Chromium rinde **5× mejor** (17.5 FPS vs 3.3 FPS bajo LLVMpipe).
+- Se reemplazó el molesto `MessageBoxW` modal *"ReactOS DirectX Needs at least OpenGL 2.0"* en `wined3d` por un único mensaje `WARN` en log serie.

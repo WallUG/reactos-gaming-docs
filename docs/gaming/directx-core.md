@@ -1,62 +1,23 @@
-# DirectX Core
+# DirectX Core y WineD3D
 
-Esta página documenta el estado de DirectX en ReactOS Gaming, incluyendo DirectDraw, Direct3D y la capa WineD3D.
+<StatusBadge status="alpha" /> **Avance estimado: 45%** · WineD3D limpio sin popups modales, 61/77 `D3DKMT*` exportados, Halo CE verificado en XDDM y preparación de D3D11 sobre WDDM
 
-## DirectDraw (ddraw)
+---
 
-DirectDraw es la API de nivel más bajo para acceso a la superficie de pantalla y aceleración 2D:
+## Estado Actual de la Pila DirectX
 
-| Característica | Estado | Detalle |
-|----------------|--------|---------|
-| `ddraw.dll` | Implementado | API de DirectDraw para aplicaciones de modo usuario. |
-| Superficies primarias y secundarias | Implementado | Gestión de superficies de dibujo. |
-| Blit (bit-block transfer) | Implementado | Copia de bloques de memoria entre superficies. |
-| Overlay | No implementado | Superposición de video no soportada. |
+| Componente | Estado | Situación real (Dic 2026) |
+|---|---|---|
+| **WineD3D (`d3dwine.dll`)** | <StatusBadge status="beta" /> | Eliminado el `MessageBoxW` modal bloqueante *"ReactOS DirectX Needs at least OpenGL 2.0"* (`4f52a87935d`, reemplazado por `WARN`). Validado a 30–60 FPS en Halo CE sobre XDDM. |
+| **DirectDraw / D3D8 / D3D9** | <StatusBadge status="beta" /> | Funcional sobre la traducción WineD3D → OpenGL; pendiente probar juegos D3D9 directamente sobre el nuevo ICD OpenGL NVIDIA WDDM (`nvoglv32.dll`) en Puerta G6. |
+| **Direct3D 10 / 11 (`d3d11.dll`, `dxgi.dll`)** | <StatusBadge status="alpha" /> | `D3D11CreateDevice` presente (WARP incompleto). `gdi32.dll` exporta **61 de 77** funciones `D3DKMT*`; faltan 25 APIs de sincronización y recursos compartidos D3D11 (monitored fences, keyed mutexes). |
+| **UMD Direct3D NVIDIA (`nvd3dum.dll`)** | <StatusBadge status="planned" /> | Aún no integrado ni validado sobre WDDM 365.19 (actualmente el foco en GT 710 es `nvoglv32.dll` + DWM). |
+| **Direct3D 12 (`d3d12.dll`)** | <StatusBadge status="planned" /> | Requiere completar primero Vulkan hardware real (`vkd3d-proton`). |
 
-## Direct3D 8/9/10/11
+---
 
-| Versión | Estado | Detalle |
-|---------|--------|---------|
-| Direct3D 8 | No implementado | API de renderizado 3D de DirectX 8. |
-| Direct3D 9 | No implementado | API de renderizado 3D de DirectX 9. |
-| Direct3D 10 | No implementado | API de renderizado 3D de DirectX 10. |
-| Direct3D 11 | No implementado | API de renderizado 3D de DirectX 11. |
+## Próximos Pasos (Versión 1.1.0)
 
-## Capa WineD3D
-
-WineD3D es la capa de traducción de Direct3D a OpenGL utilizada por Wine:
-
-| Característica | Estado | Detalle |
-|----------------|--------|---------|
-| Traducción D3D→OpenGL | No implementado | Requiere OpenGL ICD funcional. |
-| Integración con wined3d | No implementado | DLL de Wine para traducción de comandos D3D. |
-
-## API de Modo Usuario (D3DKMT)
-
-ReactOS expone la API `D3DKMT` (DirectX Graphics Kernel Mode) para operaciones de video desde modo usuario:
-
-| Función | Estado | Detalle |
-|---------|--------|---------|
-| `D3DKMTOpenAdapterFromHdc` | Implementado | Abre un adaptador de video desde un contexto de dispositivo. |
-| `D3DKMTCreateDevice` | Implementado | Crea un dispositivo de renderizado. |
-| `D3DKMTCreateAllocation` | Implementado | Crea asignaciones de memoria de video. |
-| `D3DKMTCreateContext` | Implementado | Crea contextos de renderizado. |
-| `D3DKMTRender` | Parcial | Envía comandos de renderizado a la GPU. |
-| `D3DKMTPresent` | Parcial | Presenta superficies en la pantalla. |
-| `D3DKMTQueryAdapterInfo` | Implementado | Consulta información del adaptador de video. |
-
-## Implementación en ReactOS Gaming
-
-| Componente | Estado | Detalle |
-|------------|--------|---------|
-| ddraw.dll | Implementado | DirectDraw funcional para aplicaciones 2D. |
-| dxgkrnl | Implementado | Núcleo WDDM para gestión de video. |
-| Miniport NVIDIA | Implementado | `nvlddmkm.sys` 365.19 como miniport WDDM. |
-| Direct3D nativo | No implementado | Requiere WineD3D o implementación nativa. |
-| OpenGL ICD | Parcial | `nvglv32.dll` carga pero falla en Render #2. |
-
-## Limitaciones Conocidas
-
-- No hay implementación nativa de Direct3D 8/9/10/11.
-- WineD3D no está integrado; se requiere un OpenGL ICD funcional.
-- `D3DKMTRender` y `D3DKMTPresent` funcionan parcialmente; el bloqueo del Paso 15 impide el renderizado 3D completo.
+1. Validar juegos Direct3D 9 (como Halo CE y GTA San Andreas) usando WineD3D sobre el nuevo `nvoglv32.dll` en la GT 710 física tras cerrar P5.
+2. Implementar los 25 exports `D3DKMT*` faltantes para D3D11 (monitored fences, keyed mutexes y shared resources).
+3. Integrar y diagnosticar `nvd3dum.dll` (UMD D3D9/D3D11 del paquete NVIDIA 365.19) sobre `dxgkrnl.sys`.

@@ -1,57 +1,29 @@
-# Explorador y Shell (ReactOS Explorer)
+# Shell, Explorer, Tema Caelum y Diálogos Vista+
 
-Esta página documenta el entorno de escritorio, el explorador de archivos y la interfaz de usuario de ReactOS Gaming.
+<StatusBadge status="usable" /> **Avance estimado: 82%** · Tema visual **Caelum**, marca **ReactOS Gaming 1.0.0**, `IFileOperation` y Common Item Dialogs Vista+ operativos en Chrome 158
 
-## Componentes del Escritorio
+---
 
-| Componente | Estado | Detalle |
-|------------|--------|---------|
-| Explorer.exe | Implementado | Explorador de archivos y entorno de escritorio. |
-| Shell | Implementado | Barra de tareas, menú Inicio, escritorio y bandeja del sistema. |
-| Temas visuales | Parcial | Soporte básico de temas y estilos visuales. |
-| Gestor de ventanas | Implementado | Gestión de ventanas de escritorio mediante win32k. |
+## Experiencia de Escritorio y Tema Caelum
 
-## Explorador de Archivos
+- **Tema predeterminado Caelum (`media/themes/Caelum/`):** estilo visual Windows 7 Basic generado con `tools/nt6/caelum_theme.py` (esquinas redondeadas de 7 px, botones de título brillantes 21×20, barra de tareas oscura, botón de inicio redondo y tipografía Source Sans Pro), persistente entre reinicios.
+- **Menú Inicio y `rshell.dll`:** empaquetado e integrado limpiamente en el instalador (`3a8f4d15877`).
+- **Identidad visual 1.0.0:** pantalla de bienvenida, propiedades del sistema, logotipos e iconos unificados bajo **ReactOS Gaming 1.0.0**.
 
-| Función | Estado | Detalle |
-|---------|--------|---------|
-| Navegación de carpetas | Implementado | Navegación por el sistema de archivos. |
-| Copiar / Mover / Eliminar | Implementado | Operaciones básicas de archivos. |
-| Búsqueda de archivos | Parcial | Búsqueda básica de archivos y carpetas. |
-| Vista de detalles | Implementado | Vista de lista con detalles de archivo. |
-| Vista de iconos | Implementado | Vista de iconos para archivos y carpetas. |
-| Arrastre y suelta | Parcial | Soporte limitado de arrastrar y soltar. |
+---
 
-## Menú Inicio y Barra de Tareas
+## Interfaces Shell COM Vista+ (28 Nov 2026, `df6247549da`)
 
-| Función | Estado | Detalle |
-|---------|--------|---------|
-| Menú Inicio | Implementado | Acceso a aplicaciones y configuración. |
-| Barra de tareas | Implementado | Barra de tareas con botones de ventana y reloj. |
-| Bandeja del sistema | Implementado | Iconos de notificación y estado del sistema. |
-| Buscar programas | Parcial | Búsqueda básica en el menú Inicio. |
+Para desbloquear las **descargas reales y la selección de carpetas/archivos en Google Chrome 158** (y aplicaciones modernas basadas en Chromium/Electron/WinUI), se implementaron y registraron en `hivecls.inf`:
 
-## Implementación en ReactOS Gaming
+| Interfaz / CLSID | Archivo | Capacidad verificada |
+|---|---|---|
+| **`IFileOperation` (`CLSID_FileOperation`)** | `dll/win32/shell32/CFileOperation.cpp` | Renombrado, movimiento, copia y eliminación transaccional con callbacks `IFileOperationProgressSink`; resuelve el error *"Comprobar conexión a internet"* / *"Algo salió mal"* al finalizar descargas en Chrome 158 (`httpbin.org` y `codeload.github.com` completan con `state=1`, `interrupt_reason=0`). |
+| **`IFileOpenDialog` / `IFileSaveDialog` / `IFileDialog2`** | `dll/win32/comdlg32/itemdlg_ros.c` | Implementación completa de Common Item Dialogs Vista+ (selección de archivos, `FOS_PICKFOLDERS` para elegir carpeta de descargas, filtros de tipo, `IFileDialogCustomize`, `IShellItem`/`IShellItemArray`), validada con `filedlgprobe.exe` (0 fallos) y Chrome 158. |
 
-| Componente | Archivo | Estado | Detalle |
-|------------|---------|--------|---------|
-| Explorador | `base/shell/explorer/` | Implementado | Explorador de archivos y escritorio. |
-| Shell | `base/shell/` | Implementado | Componentes de shell y menú Inicio. |
-| win32k | `win32ss/user/` + `win32ss/gdi/` | Implementado | Gestión de ventanas y dibujado. |
-| Temas | `base/shell/themes/` | Parcial | Temas visuales básicos. |
+---
 
-## Limitaciones Conocidas
+## Pendientes
 
-- El menú Inicio puede fallar si `rshell.dll` no está empaquetado en la imagen (verificado y corregido en commits anteriores).
-- Algunos temas visuales pueden no renderizarse correctamente.
-- La búsqueda de archivos es básica y no indexa el contenido de los archivos.
-- El arrastrar y soltar entre ventanas puede no funcionar en todos los escenarios.
-
-## Personalización del Escritorio
-
-| Elemento | Estado | Detalle |
-|----------|--------|---------|
-| Fondo de escritorio | Implementado | Cambio de fondo de pantalla. |
-| Iconos de escritorio | Implementado | Colocación y gestión de iconos. |
-| Barra de tareas | Implementado | Posición y comportamiento de la barra de tareas. |
-| Temas | Parcial | Aplicación de temas visuales limitados. |
+- Reemplazar los bitmaps heredados de Lunar XP en controles comunes de Caelum y añadir Caelum al selector de temas del instalador.
+- Seguir ampliando propiedades de `IShellItem2` y notificaciones de cambios del Shell según lo demanden nuevas apps modernas.

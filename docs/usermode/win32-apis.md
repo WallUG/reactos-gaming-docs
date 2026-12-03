@@ -1,63 +1,25 @@
-# APIs Win32 y Cobertura NT
+# APIs Win32 NT 6.0–10.0, API Sets y Sincronización
 
-Esta página documenta la cobertura de APIs de Win32 y del núcleo NT en ReactOS Gaming, diferenciando entre NT 5.2 y NT 6.x.
+<StatusBadge status="usable" /> **Avance estimado: 82%** · Cobertura superior al 96% de imports estáticos y delay-load de Google Chrome 158, SteamCMD y VLC 3.0.23
 
-## Visión General
+ReactOS Gaming amplía el espacio de usuario clásico de NT 5.2 con una capa completa de APIs Vista / Windows 7 / Windows 8 / Windows 10 repartida entre `kernel32_vista`, `kernelbase_ros`, `ntdll`, `user32_vista`, `shell32`, `comdlg32`, `wevtapi`, `ncrypt` y `bcrypt`.
 
-ReactOS Gaming implementa las APIs de Win32 (kernel32, user32, gdi32, advapi32, etc.) y las llamadas al sistema del núcleo NT (a través de ntdll). La cobertura varía entre la versión NT 5.2 (base estable) y NT 6.x (capa moderna para drivers y aplicaciones recientes).
+---
 
-## Cobertura de DLLs de Modo Usuario
+## APIs y Subsistemas Clave Implementados
 
-| DLL | Estado | Cobertura | Notas |
-|-----|--------|-----------|-------|
-| kernel32.dll | Implementado | Alta | APIs de kernel, archivos, procesos, hilos, sincronización. |
-| user32.dll | Implementado | Alta | Ventanas, mensajes, menús, controles. |
-| gdi32.dll | Implementado | Media-Alta | Dibujado GDI, fuentes, mapas de bits. |
-| advapi32.dll | Implementado | Media | Registro, seguridad, servicios, ETW. |
-| shell32.dll | Parcial | Media | Explorador, carpetas, enlaces de shell. |
-| ole32.dll | Parcial | Media | COM, activación de objetos, marshalling. |
-| rpcrt4.dll | Implementado | Media | Llamadas a procedimiento remoto. |
-| msvcrt.dll | Implementado | Alta | Tiempo de ejecución de C. |
+| Área | Módulos | Implementaciones reales verificadas |
+|---|---|---|
+| **Kernel32 / KernelBase Vista–10** | `dll/win32/kernel32/kernel32_vista/`, `dll/win32/kernelbase/` | 23 imports estáticos de Chrome 158 (`GetCurrentThreadStackLimits`, `SetProcessMitigationPolicy`, `PowerCreateRequest`/`SetRequest`/`ClearRequest`, `ResolveLocaleName`, `SetDefaultDllDirectories`, `GetQueuedCompletionStatusEx` **74/74**, `QueryProcessCycleTime`, `QueryThreadCycleTime`, `QueryInterruptTime[Precise]`, `CompareObjectHandles`, `CancelIoEx`, `CreateRemoteThreadEx`, `WaitOnAddress`/`WakeByAddress*` en `kernelbase_ros` reparando VLC 3.0.23). |
+| **Sincronización y Threadpool** | `sdk/lib/rtl/` (`srw.c`, `condvar.c`, `threadpool.c`) | `SRWLock` wait-on-address (liberación sin lock y `TryAcquireSRWLockShared` corregido), `ConditionVariable` SMP-safe sin lost-wakeup, **`RtlRegisterWait` multiplexado** (63 handles por hilo; Chrome Browser pasó de 244 a ~48 hilos). `kernel32_winetest sync` supera 9.3M de comprobaciones con 0 fallos. |
+| **ETW & Criptografía Userland** | `dll/win32/wevtapi/`, `ncrypt/`, `bcrypt/` | Nueva `wevtapi.dll` (35 exports `Evt*`), nueva `ncrypt.dll` (CNG key storage), `CloseTrace`, y verificación real **ECDSA P-256/P-384** vía `mbedtls` en `bcrypt.dll` (`b6b86cf9b55`). |
+| **API Sets, AppCompat & Loader** | `sdk/lib/apisets/`, `dll/appcompat/apphelp/`, `dll/ntdll/` | Redirección `kernelbase.dll` → `kernelbase_ros.dll`, activación del manifiesto más alto (`Nt6AppV6` **12/12**), `Win10RTMVersionLie` cubriendo `VerifyVersionInfoA/W` y `RtlVerifyVersionInfo`, y fix de bandera PE `IMAGE_FILE_DLL` en `lz32.dll`, `rsabase.dll` y `softpub.dll`. |
+| **COM / RPC / DPI / Sandbox** | `dll/win32/combase/`, `user32_vista/`, `userenv/` | Marshaling `VT_LPWSTR` en `oleaut32`/typelib, fix de spin al 100% CPU en `rpc_get_local_class_object`, `SetProcessDpiAwareness`, `GetSystemMetricsForDpi`, `DeriveAppContainerSidFromAppContainerName`, `SHGetPropertyStoreForWindow` y `NetGetAadJoinInformation`. |
 
-## Llamadas al Sistema (Syscalls)
+---
 
-| Versión | Cantidad | Estado | Detalle |
-|---------|----------|--------|---------|
-| NT 5.2 | 297 | Implementado | Llamadas al sistema base de Windows Server 2003 / XP. |
-| NT 6.0 | 22 | Parcial | Llamadas adicionales de Windows Vista / 7. |
+## Pendientes Conocidos
 
-La validación de la tabla de syscalls se realiza con `tools/nt6/inventory.py`, que compara `sysfuncs.h` y `sysfuncs.lst`.
-
-## API Sets
-
-ReactOS Gaming implementa el mecanismo de API sets de Windows, que permite redireccionar llamadas a DLLs específicas según la versión del sistema.
-
-| API Set | Estado | Detalle |
-|---------|--------|---------|
-| api-ms-win-core-* | Implementado | API sets del núcleo (procesos, hilos, archivos, etc.). |
-| api-ms-win-security-* | Implementado | API sets de seguridad y criptografía. |
-| api-ms-win-service-* | Parcial | API sets de servicios del sistema. |
-| api-ms-win-appmodel-* | Parcial | API sets del modelo de aplicación (Windows 8+). |
-
-## Validación de Contratos NT 5.2 → NT 6.0
-
-El documento `docs/nt6/CONTRATOS-NT6.md` cataloga los contratos verificados entre versiones:
-
-| ID | Contrato | NT 5.2 | NT 6.0 | Verificación |
-|----|----------|--------|--------|--------------|
-| C1 | Versión de producto | 5.2.3790 | 6.0.6002 | Registro y serial. |
-| C2 | `OB_OPEN_METHOD` | 5 argumentos | 6 argumentos (con AccessMode) | `nt6_contract_probe`. |
-| C3 | Campo PEB 0x50 | `ReadOnlySharedMemoryHeap` | `HotpatchInformation` | `nt6_contract_probe`. |
-| C11 | Syscalls NT 6.0 | 297 | 22 adicionales | `tools/nt6/inventory.py`. |
-
-## Limitaciones Conocidas
-
-- Algunas APIs de Windows 8/10/11 no están implementadas (marcadas como stub que devuelve `STATUS_NOT_IMPLEMENTED`).
-- La versión lie (KSE) puede ser necesaria para ciertas aplicaciones modernas que verifican la versión del sistema.
-- Algunos comportamientos de API difieren ligeramente de Windows; esto puede causar fallos en aplicaciones que dependen de comportamientos exactos.
-
-## Cómo Verificar la Cobertura de una API
-
-1. Consulte `docs/nt6/CONTRATOS-NT6.md` para ver contratos documentados.
-2. Ejecute los apitests en `modules/rostests/apitests/` para validar comportamiento.
-3. Use `tools/nt6/inventory.py` para verificar la superficie de exports del kernel.
+- `taskschd.dll` (`CLSID_TaskScheduler` 2.0) ausente (no fatal para GoogleUpdater).
+- Atributos de `CreateProcess` con `EXTENDED_STARTUPINFO_PRESENT` parseados parcialmente.
+- `AppContainerRegisterSid` devuelve `E_NOTIMPL`; `NtOpenKeyEx` con `OpenOptions` distinto de cero pendiente; `RtlFlsAlloc` en `ntdll`.

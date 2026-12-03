@@ -1,77 +1,131 @@
 export const compatibility = [
   {
-    name: 'Halo Combat Evolved',
-    version: '1.0',
-    status: 'jugable',
+    name: 'Google Chrome 158',
+    version: '158.0.8127.89',
+    category: 'Navegador',
+    status: 'usable',
     kernel: 'NT 6.x',
-    fps: '30-60',
-    notes: 'Campaña jugable en 3D, salida limpia, restaura resolucion al salir.'
+    fps: '17–30 FPS',
+    notes: 'Instalador oficial sin hacks, sandbox 100% activo, navegación HTTPS (GitHub, YouTube, Wikipedia), multipestaña SMP estable en 4 núcleos, audio YouTube sin cortes y descargas + diálogos nativos funcionando.'
   },
   {
-    name: 'CPU-Z',
-    version: '2.07',
-    status: 'se-lanza',
-    kernel: 'NT 6.x',
-    fps: 'N/A',
-    notes: 'Arranca y carga su controlador kernel sYD1urwK8SbpF.'
-  },
-  {
-    name: 'GPU-Z',
-    version: '2.72',
-    status: 'parcial',
-    kernel: 'NT 6.x',
-    fps: 'N/A',
-    notes: 'Detecta la GT 710. Problema con directorio %TEMP% en espanol (corregido en es-ES.rc y hivedef.inf).'
-  },
-  {
-    name: 'GPU Caps Viewer',
+    name: 'GPU Caps Viewer (OpenGL / Tessellation)',
     version: '1.56',
-    status: 'parcial',
+    category: 'Benchmark 3D',
+    status: 'beta',
     kernel: 'NT 6.x',
-    fps: '4',
-    notes: 'Alcanza el bucle de ventana OpenGL pero viewport negro.'
+    fps: 'Hardware GT 710',
+    notes: 'Renderiza y presenta el triángulo 3D y matrices directamente en la NVIDIA GT 710 vía WDDM + nvoglv32.dll (1,265 Present -> 0x0), con clipping, movimiento, resize y pantalla completa. Pendiente crash de cierre 0x9c0 (P5).'
   },
   {
     name: 'NvStereoUtilityOGL',
     version: '1.0',
-    status: 'falla',
+    category: 'Demo OpenGL',
+    status: 'beta',
     kernel: 'NT 6.x',
-    fps: 'N/A',
-    notes: 'Ventana transparente. Render #2 falla con 0xc00000e8 (Paso 15).'
+    fps: 'Hardware GT 710',
+    notes: 'Renderiza 3D en GT 710 física en cualquier orden junto a GPU Caps Viewer tras separar caché primary por dispositivo; validado también con recorte GDI/OpenGL y compositor G2.'
   },
   {
-    name: 'Chrome 158',
-    version: '158.0.8127.88',
-    status: 'se-lanza',
+    name: 'SteamCMD',
+    version: 'Actual (2026)',
+    category: 'Plataforma / CLI',
+    status: 'usable',
     kernel: 'NT 6.x',
     fps: 'N/A',
-    notes: 'Carga hasta la red. Faltan 18 APIs de kernel32.dll y ws2_32.dll.'
+    notes: 'Autoactualización real (43.5 MB), TLS 1.2 + WebSocket contra servidores Valve, login anónimo y descarga íntegra de depot de juego (67.8 MB, App 1007).'
   },
   {
-    name: 'glteardown.exe',
+    name: 'Steam x32 (Cliente GUI)',
+    version: 'Build 1769731672',
+    category: 'Plataforma Gaming',
+    status: 'alpha',
+    kernel: 'NT 6.x',
+    fps: 'N/A',
+    notes: 'Instala, levanta transporte local WebUI y conecta WebSocket (127.0.0.1) tras emulación IPv6 loopback y fix de AfdSuperAccept; muestra UI nativa. Pendiente CHECK de CEF en steamwebhelper.exe (libcef.dll+0x4C36732).'
+  },
+  {
+    name: 'VLC Media Player',
+    version: '3.0.23',
+    category: 'Multimedia',
+    status: 'usable',
+    kernel: 'NT 6.x',
+    fps: 'N/A',
+    notes: 'Corregido crash de arranque en libvlccore.dll (0xc0000005) moviendo WaitOnAddress a kernelbase_ros.dll (27 nov).'
+  },
+  {
+    name: 'Halo Combat Evolved',
     version: '1.0',
-    status: 'falla',
+    category: 'Juego 3D',
+    status: 'usable',
+    kernel: 'Dual',
+    fps: '30–60 FPS',
+    notes: 'Campaña jugable en 3D con salida limpia y restauración de resolución 1366×768 sobre XDDM 353.62. Pendiente validación en la nueva pila WDDM 365.19 (Puerta G6).'
+  },
+  {
+    name: 'dwmtest / dwmsharetest',
+    version: 'Suite NT6',
+    category: 'Compositor DWM',
+    status: 'beta',
+    kernel: 'NT 6.x',
+    fps: '30–60 Hz',
+    notes: 'Cierran Puertas G2 (compositor staging NVIDIA), G3 (superficies compartidas por HWND, concurrencia, resize y muerte anormal) y G4 (toggle experimental A/B) en GT 710 real.'
+  },
+  {
+    name: 'YouTube / Web Audio + Canvas',
+    version: 'Chrome 158',
+    category: 'Multimedia Web',
+    status: 'usable',
+    kernel: 'NT 6.x',
+    fps: '19–30 FPS',
+    notes: 'Audio limpio confirmado en hardware real ALC662 y 36.41 s continuos con 0.000% dropouts en pruebas WASAPI/WaveRT.'
+  },
+  {
+    name: 'CPU-Z',
+    version: '2.07',
+    category: 'Diagnóstico',
+    status: 'usable',
     kernel: 'NT 6.x',
     fps: 'N/A',
-    notes: 'Repro de crash wglMakeCurrent en estudio.'
+    notes: 'Arranca y carga su controlador kernel correctamente.'
+  },
+  {
+    name: 'GPU-Z',
+    version: '0.8.0 / 2.72',
+    category: 'Diagnóstico',
+    status: 'alpha',
+    kernel: 'NT 6.x',
+    fps: 'N/A',
+    notes: 'Detecta GT 710 y carga con manifiesto v6 comctl32; el driver kernel requiere terminador NUL en RegistryPath (D80).'
+  },
+  {
+    name: 'Suite de Regresión NT6 (dxgkrnl / ksecdd / IOCP)',
+    version: 'HEAD b1b3bc02e2f',
+    category: 'Pruebas Kernel',
+    status: 'stable',
+    kernel: 'Dual',
+    fps: 'N/A',
+    notes: 'WDDM dxgkrnl 271/271 (0 fallos), KsecBCrypt 104/104, GetQueuedCompletionStatusEx 74/74, Nt6AudioFfmpeg 14/14, Nt6AudioWave 8/8, Nt6AppV6 12/12.'
   },
   {
     name: 'GTA San Andreas',
     version: '1.0',
-    status: 'validando',
+    category: 'Juego 3D',
+    status: 'experimental',
     kernel: 'NT 6.x',
-    fps: 'N/A',
-    notes: 'Salida y teardown en prueba.'
+    fps: 'En pruebas',
+    notes: 'Validación de salida y teardown pendiente de reevaluación sobre el nuevo camino WDDM NVIDIA 365.19.'
   }
 ]
 
 export const getStatusBadge = (status) => {
   const map = {
-    'jugable': { label: 'Jugable', class: 'badge-ok' },
-    'se-lanza': { label: 'Se lanza', class: 'badge-temp' },
-    'parcial': { label: 'Parcial', class: 'badge-warn' },
-    'falla': { label: 'Falla', class: 'badge-blocked' },
-    'validando': { label: 'Validando', class: 'badge-experimental' }
+    stable: { label: 'Stable', class: 'badge-stable' },
+    usable: { label: 'Usable', class: 'badge-usable' },
+    beta: { label: 'Beta', class: 'badge-beta' },
+    alpha: { label: 'Alpha', class: 'badge-alpha' },
+    experimental: { label: 'Experimental', class: 'badge-experimental' },
+    blocked: { label: 'Bloqueado', class: 'badge-blocked' }
   }
-  return map[status] || { label: status, class: 'badge-temp' }
+  return map[status] || { label: status, class: 'badge-wip' }
 }

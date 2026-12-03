@@ -2,9 +2,36 @@
   <div class="system-map">
     <div class="metrics-panel">
       <h2>Métricas Globales</h2>
-      <div class="donut-container">
-        <canvas ref="donutCanvas" :height="260"></canvas>
+
+      <div class="donut-wrapper">
+        <svg viewBox="0 0 180 180" class="donut-svg" aria-label="Distribución de estados de módulos">
+          <circle cx="90" cy="90" r="64" fill="none" stroke="#0f172a" stroke-width="22" />
+          <circle
+            v-for="seg in donutSegments"
+            :key="seg.status"
+            cx="90"
+            cy="90"
+            r="64"
+            fill="none"
+            :stroke="seg.color"
+            stroke-width="22"
+            :stroke-dasharray="`${seg.length} ${circumference - seg.length}`"
+            :stroke-dashoffset="-seg.offset"
+            transform="rotate(-90 90 90)"
+          />
+          <text x="90" y="84" text-anchor="middle" class="donut-pct">{{ globalStats.globalProgress }}%</text>
+          <text x="90" y="104" text-anchor="middle" class="donut-lbl">global</text>
+        </svg>
+
+        <div class="donut-legend">
+          <div v-for="seg in donutSegments" :key="seg.status" class="legend-item">
+            <span class="legend-dot" :style="{ backgroundColor: seg.color }"></span>
+            <span>{{ seg.label }}</span>
+            <strong>{{ seg.count }}</strong>
+          </div>
+        </div>
       </div>
+
       <div class="metrics-grid">
         <div class="metric-card">
           <div class="metric-value">{{ globalStats.totalModules }}</div>
@@ -12,21 +39,23 @@
         </div>
         <div class="metric-card">
           <div class="metric-value">{{ globalStats.globalProgress }}%</div>
-          <div class="metric-label">Completitud global</div>
+          <div class="metric-label">Avance promedio</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">{{ globalStats.dualKernel }}</div>
+          <div class="metric-value sm">{{ globalStats.dualKernel }}</div>
           <div class="metric-label">Dual Kernel</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">{{ globalStats.smp }}</div>
-          <div class="metric-label">SMP / UP</div>
+          <div class="metric-value sm">{{ globalStats.smp }}</div>
+          <div class="metric-label">Multinúcleo</div>
         </div>
       </div>
+
       <div class="filters">
         <button
           v-for="filter in filters"
           :key="filter.id"
+          type="button"
           class="filter-btn"
           :class="{ active: activeFilter === filter.id }"
           @click="activeFilter = filter.id"
@@ -35,7 +64,7 @@
         </button>
         <input
           type="text"
-          class="search-box"
+          class="search-box map-search"
           placeholder="Buscar módulo..."
           v-model="searchQuery"
         />
@@ -43,31 +72,25 @@
     </div>
 
     <div class="map-container">
-      <div
-        v-for="layer in systemMapLayers"
-        :key="layer.id"
-        class="layer-card"
-      >
+      <div v-for="layer in systemMapLayers" :key="layer.id" class="layer-card">
         <div class="layer-header">{{ layer.name }}</div>
         <div class="layer-modules">
           <a
             v-for="module in filteredModules(layer)"
             :key="module.id"
-            class="module-card"
-            :class="`module-${getStatusInfo(module.status).class.split('-')[0]}`"
             :href="withBase(module.link)"
+            class="module-card"
+            :style="{ borderLeftColor: getStatusInfo(module.status).color }"
           >
             <div class="module-header">
               <span class="module-name">{{ module.name }}</span>
-              <span class="module-badge" :class="getStatusInfo(module.status).class">
-                {{ getStatusInfo(module.status).label }}
-              </span>
+              <StatusBadge :status="module.status" />
             </div>
             <div class="module-progress">
-              <div class="progress-bar">
+              <div class="progress-bar-bg">
                 <div
                   class="progress-fill"
-                  :style="{ width: module.progress + '%', background: getStatusColor(module.status) }"
+                  :style="{ width: module.progress + '%', background: getStatusInfo(module.status).color }"
                 ></div>
               </div>
               <span class="module-pct">{{ module.progress }}%</span>
@@ -75,6 +98,9 @@
             <div class="module-kernel">{{ module.kernel }}</div>
             <div class="module-summary">{{ module.summary }}</div>
           </a>
+          <div v-if="filteredModules(layer).length === 0" class="layer-empty">
+            Sin módulos en esta capa para el filtro actual.
+          </div>
         </div>
       </div>
     </div>
@@ -82,221 +108,215 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed } from 'vue'
 import { withBase } from 'vitepress'
-import { Chart } from 'chart.js'
-import { systemMapLayers, globalStats, getStatusInfo } from '../../.vitepress/data/systemMap.js'
+import { systemMapLayers, globalStats, getStatusInfo } from '../data/systemMap.js'
+import StatusBadge from './StatusBadge.vue'
 
 const filters = [
   { id: 'todos', label: 'Todos' },
-  { id: 'implementado', label: 'Implementados' },
-  { id: 'parcial', label: 'Parciales' },
-  { id: 'faltante', label: 'Faltantes' },
-  { id: 'NT 6.x', label: 'NT 6.x' }
+  { id: 'stable', label: 'Stable' },
+  { id: 'usable', label: 'Usable' },
+  { id: 'beta', label: 'Beta' },
+  { id: 'alpha', label: 'Alpha' },
+  { id: 'experimental', label: 'Experimental' },
+  { id: 'NT 6.x', label: 'Solo NT 6.x' }
 ]
 
 const activeFilter = ref('todos')
 const searchQuery = ref('')
-const donutCanvas = ref(null)
-let donutChart = null
 
-const getStatusColor = (status) => {
-  if (status === 'implementado') return '#22c55e'
-  if (status === 'parcial') return '#f59e0b'
-  if (status === 'faltante') return '#ef4444'
-  return '#38bdf8'
-}
+const circumference = 2 * Math.PI * 64
+
+const donutSegments = computed(() => {
+  const raw = [
+    { status: 'stable', label: 'Stable', count: globalStats.stable, color: '#22c55e' },
+    { status: 'usable', label: 'Usable', count: globalStats.usable, color: '#10b981' },
+    { status: 'beta', label: 'Beta', count: globalStats.beta, color: '#38bdf8' },
+    { status: 'alpha', label: 'Alpha', count: globalStats.alpha, color: '#f59e0b' },
+    { status: 'experimental', label: 'Experimental', count: globalStats.experimental, color: '#a855f7' }
+  ].filter((s) => s.count > 0)
+
+  let offset = 0
+  return raw.map((s) => {
+    const length = (s.count / globalStats.totalModules) * circumference
+    const seg = { ...s, length, offset }
+    offset += length
+    return seg
+  })
+})
 
 const filteredModules = (layer) => {
-  return layer.modules.filter(m => {
-    const matchesFilter = activeFilter.value === 'todos' ||
+  const q = searchQuery.value.trim().toLowerCase()
+  return layer.modules.filter((m) => {
+    const matchesFilter =
+      activeFilter.value === 'todos' ||
       activeFilter.value === m.status ||
       activeFilter.value === m.kernel
-    const matchesSearch = m.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+    const matchesSearch =
+      !q ||
+      m.name.toLowerCase().includes(q) ||
+      m.summary.toLowerCase().includes(q)
     return matchesFilter && matchesSearch
   })
-}
-
-onMounted(() => {
-  initDonutChart()
-})
-
-watch([activeFilter, searchQuery], () => {
-  updateDonutChart()
-})
-
-function initDonutChart() {
-  if (!donutCanvas.value) return
-  const ctx = donutCanvas.value.getContext('2d')
-  const values = [
-    globalStats.implemented,
-    globalStats.partial,
-    globalStats.missing
-  ]
-  const colors = ['#22c55e', '#f59e0b', '#ef4444']
-  donutChart = new Chart(ctx, {
-    type: 'doughnut',
-    data: {
-      labels: ['Implementado', 'Parcial', 'Faltante'],
-      datasets: [{
-        data: values,
-        backgroundColor: colors,
-        borderColor: '#0f172a',
-        borderWidth: 2
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '70%',
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 12 } }
-        },
-        tooltip: {
-          backgroundColor: '#1e293b',
-          titleColor: '#e2e8f0',
-          bodyColor: '#cbd5e1',
-          borderColor: '#334155',
-          borderWidth: 1
-        }
-      }
-    }
-  })
-}
-
-function updateDonutChart() {
-  if (!donutChart) return
-  let total = 0
-  let implemented = 0
-  let partial = 0
-  let missing = 0
-  systemMapLayers.forEach(layer => {
-    layer.modules.forEach(m => {
-      const matchesFilter = activeFilter.value === 'todos' ||
-        activeFilter.value === m.status ||
-        activeFilter.value === m.kernel
-      const matchesSearch = m.name.toLowerCase().includes(searchQuery.value.toLowerCase())
-      if (matchesFilter && matchesSearch) {
-        total++
-        if (m.status === 'implementado') implemented++
-        else if (m.status === 'parcial') partial++
-        else missing++
-      }
-    })
-  })
-  donutChart.data.datasets[0].data = [implemented, partial, missing]
-  donutChart.update()
 }
 </script>
 
 <style scoped>
 .system-map {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  max-width: 1400px;
-  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(260px, 310px) 1fr;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .system-map {
+    grid-template-columns: 1fr;
+  }
 }
 
 .metrics-panel {
   background: #1e293b;
   border: 1px solid #334155;
-  border-radius: 0.5rem;
-  padding: 1.5rem;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  position: sticky;
+  top: 5rem;
 }
 
 .metrics-panel h2 {
-  margin-top: 0;
-  color: #38bdf8;
-  font-size: 1.25rem;
+  margin-top: 0 !important;
+  font-size: 1.05rem;
+  color: #38bdf8 !important;
 }
 
-.donut-container {
-  width: 260px;
-  height: 260px;
-  margin: 1rem auto;
+.donut-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1rem 0 1.25rem 0;
+}
+
+.donut-svg {
+  width: 168px;
+  height: 168px;
+}
+
+.donut-pct {
+  fill: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.donut-lbl {
+  fill: #94a3b8;
+  font-size: 12px;
+}
+
+.donut-legend {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.legend-item strong {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  color: #f8fafc;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
 }
 
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
-  margin-top: 1.5rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
 }
 
 .metric-card {
   background: #0f172a;
   border: 1px solid #334155;
   border-radius: 0.5rem;
-  padding: 1rem;
+  padding: 0.7rem;
   text-align: center;
 }
 
 .metric-value {
-  font-size: 1.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.25rem;
   font-weight: 700;
   color: #38bdf8;
-  font-family: 'JetBrains Mono', monospace;
+}
+
+.metric-value.sm {
+  font-size: 0.85rem;
 }
 
 .metric-label {
-  font-size: 0.85rem;
+  font-size: 0.72rem;
   color: #94a3b8;
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
 }
 
 .filters {
   display: flex;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
   flex-wrap: wrap;
-  align-items: center;
+  gap: 0.4rem;
 }
 
 .filter-btn {
-  background: #0f172a;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
   border: 1px solid #334155;
+  background: #0f172a;
   color: #cbd5e1;
-  padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   cursor: pointer;
 }
 
 .filter-btn.active {
-  background: #38bdf8;
-  color: #0f172a;
+  background: rgba(56, 189, 248, 0.16);
   border-color: #38bdf8;
+  color: #f8fafc;
+  font-weight: 600;
 }
 
-.search-box {
-  flex: 1;
-  min-width: 200px;
-  padding: 0.5rem 1rem;
-  border: 1px solid #334155;
-  border-radius: 0.375rem;
-  background: #020617;
-  color: #e2e8f0;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
+.map-search {
+  width: 100%;
+  margin-top: 0.5rem;
+  margin-bottom: 0 !important;
+  max-width: none !important;
 }
 
 .map-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
 .layer-card {
   background: #1e293b;
   border: 1px solid #334155;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
 }
 
 .layer-header {
@@ -305,96 +325,90 @@ function updateDonutChart() {
   padding: 0.75rem 1rem;
   color: #38bdf8;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
 }
 
 .layer-modules {
   padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 0.8rem;
 }
 
 .module-card {
   display: block;
+  text-decoration: none !important;
   background: #0f172a;
   border: 1px solid #334155;
-  border-radius: 0.375rem;
-  padding: 0.75rem;
-  cursor: pointer;
-  transition: border-color 0.2s;
-  text-decoration: none;
+  border-left: 3px solid #38bdf8;
+  border-radius: 0.45rem;
+  padding: 0.85rem;
+  transition: border-color 0.2s, transform 0.2s;
 }
 
 .module-card:hover {
   border-color: #38bdf8;
-}
-
-.module-card.module-implementado {
-  border-left: 3px solid #22c55e;
-}
-.module-card.module-parcial {
-  border-left: 3px solid #f59e0b;
-}
-.module-card.module-faltante {
-  border-left: 3px solid #ef4444;
+  transform: translateY(-2px);
 }
 
 .module-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 0.5rem;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
 }
 
 .module-name {
   font-family: 'JetBrains Mono', monospace;
   font-weight: 600;
-  color: #e2e8f0;
-  font-size: 0.9rem;
-}
-
-.module-badge {
-  font-size: 0.7rem;
-  padding: 0.15rem 0.4rem;
+  color: #f8fafc;
+  font-size: 0.84rem;
+  line-height: 1.3;
 }
 
 .module-progress {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
 }
 
-.progress-bar {
+.progress-bar-bg {
   flex: 1;
-  height: 10px;
+  height: 8px;
   background: #334155;
-  border-radius: 5px;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  transition: width 0.5s ease;
+  border-radius: 999px;
 }
 
 .module-pct {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-  color: #94a3b8;
+  font-size: 0.74rem;
+  color: #cbd5e1;
 }
 
 .module-kernel {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: #64748b;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
 }
 
 .module-summary {
   font-size: 0.8rem;
   color: #94a3b8;
-  line-height: 1.4;
+  line-height: 1.45;
+}
+
+.layer-empty {
+  color: #64748b;
+  font-size: 0.82rem;
+  padding: 0.5rem;
 }
 </style>

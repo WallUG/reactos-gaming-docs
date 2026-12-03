@@ -1,56 +1,25 @@
-# win32k, GDI y USER
+# win32k.sys, GDI, USER y Presentación CDD
 
-El subsistema `win32k.sys` implementa la interfaz gráfica de usuario (GDI y USER) en modo kernel, proporcionando ventanas, dibujado, fuentes, menús y la gestión de la superficie de pantalla.
+<StatusBadge status="beta" /> **Avance estimado: 82%** · **Presentación del escritorio 100% por GPU (ya no híbrida)** vía `SHADOWSURFACE` NVIDIA, recorte alrededor de apps 3D OpenGL, `CddHotplugThread` y `framebuf.dll` 60 Hz
 
-## win32k.sys
+`win32k.sys` actúa como puente central entre las aplicaciones Win32, el escritorio GDI, las syscalls `NtGdiDdDDI*` (`d3dkmt.c`) y el núcleo WDDM (`dxgkrnl.sys`).
 
-`win32k.sys` es el controlador de modo kernel que implementa:
+---
 
-| Función | Descripción |
-|---------|-------------|
-| Gestión de ventanas | Creación, destrucción, posicionamiento y visibilidad de ventanas. |
-| GDI | Dibujado de líneas, rectángulos, texto, mapas de bits y regiones. |
-| USER | Mensajes de ventana, teclado, ratón, portapapeles y menús. |
-| Superficie de pantalla | Gestión del framebuffer y presentación al controlador de pantalla. |
+## Cambios Arquitectónicos Recientes (Nov – Dic 2026)
 
-## GDI (Graphics Device Interface)
+| Componente | Archivo | Cambio clave verificado |
+|---|---|---|
+| **Driver CDD + Sombra NVIDIA** | `win32ss/gdi/eng/cdddisp.c` | GDI dibuja en memoria lineal respaldada por una `D3DKMDT_STANDARDALLOCATION_SHADOWSURFACE` real de NVIDIA; `dxgkrnl` la presenta por GPU Blit (0 copias PRAMIN). |
+| **Recorte GDI / OpenGL** | `drivers/wddm/dxgkrnl/dxgwvidpn.c`, `dxgwddm.c` | `DxgkIntWvGetShadowClipRects` resta las áreas cliente OpenGL del rectángulo GDI, eliminando el parpadeo sin pausar el escritorio. |
+| **Coordenadas Cliente `Present`** | `win32ss/gdi/ntgdi/d3dkmt.c` | `NtGdiDdDDIPresent` convierte `DstRect` y subregiones a coordenadas de pantalla usando `Wnd->rcClient` (cerrando P1 con 442 `Present -> 0x0`). |
+| **Hotplug y Cambio de PDEV** | `win32ss/gdi/eng/cdddisp.c`, `ldevobj.c` | `CddHotplugThread` espera `IOCTL_VIDEO_DDI_WAIT_SHADOW_CHANGE`, adjunta la sesión válida vía `KeAttachProcess`, ejecuta `PDEVOBJ_bSwitchMode` y libera la sombra retirada sin UAF; `LDEVOBJ_bUnloadImage` soporta LDEVs internos sin `GdiDriverInfo` y la generación 1 no recrea el PDEV inicial. |
+| **Ruta VBE / `framebuf.dll`** | `win32ss/drivers/displays/framebuf/` | Shadow buffer en RAM cacheada + PAT Write-Combining + corrección de tasa de refresco de 1 Hz a 60 Hz (Chrome saltó de 0.05 a 17.5+ FPS en QEMU). |
 
-GDI proporciona operaciones de dibujado bidimensional:
+---
 
-- **Contexto de dispositivo (DC):** Abstracción de una superficie de dibujo (pantalla, impresora, mapa de bits).
-- **Objetos GDI:** Pinceles, plumas, fuentes, mapas de bits, regiones y paletas.
-- **Operaciones de dibujado:** `LineTo`, `Rectangle`, `Ellipse`, `TextOut`, `BitBlt`, `StretchBlt`.
+## Pendientes en `win32k`
 
-## USER
-
-USER gestiona la interacción del usuario y los mensajes de ventana:
-
-- **Cola de mensajes:** `WM_PAINT`, `WM_KEYDOWN`, `WM_MOUSEMOVE`, `WM_COMMAND`, etc.
-- **Procedimiento de ventana:** Función de callback que procesa los mensajes de una ventana.
-- **Clases de ventana:** Registran el comportamiento y apariencia de un tipo de ventana.
-- **Menús y controles:** Botones, listas, barras de desplazamiento y cuadros de edición.
-
-## Superficie de Pantalla y Presentación
-
-En esta rama, la presentación de pantalla sigue el camino por CPU:
-
-1. GDI dibuja en una superficie de sombra en memoria del sistema.
-2. `win32k` solicita la sombra a `dxgkrnl`.
-3. La sombra se vuelca a la memoria de video (VRAM) mediante PRAMIN (ventana de memoria de la GPU).
-4. El controlador de pantalla escanea la VRAM para generar la señal de video.
-
-## Implementación en ReactOS Gaming
-
-| Componente | Estado | Detalle |
-|------------|--------|---------|
-| win32k.sys | Implementado | Gestión de ventanas, GDI y USER en modo kernel. |
-| GDI32 | Implementado | API de dibujado para aplicaciones de modo usuario. |
-| USER32 | Implementado | API de ventanas y mensajes para aplicaciones de modo usuario. |
-| Superficie de sombra | Implementado | GDI dibuja en sombra, presentado por CPU vía PRAMIN. |
-| Swizzle de NVIDIA | Implementado | Reordenado de bloques de memoria corregido para la GT 710. |
-
-## Limitaciones Conocidas
-
-- La presentación por GPU (DirectFlip) no está implementada; se usa copia por CPU.
-- El puntero de mouse es de software, no de hardware.
-- Un solo modo de video (1024x768x32) es el soportado actualmente.
+- Cursor por hardware sobre WDDM para evitar que el cursor por software desaparezca o pise el área cliente de ventanas OpenGL.
+- Validación física completa de cambio de conector VGA ↔ HDMI con `PDEVOBJ_bSwitchMode`.
+- Integración final del ciclo de vida de ventanas redirigidas al activar DWM en etapas posteriores (G7/G8).

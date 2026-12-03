@@ -1,142 +1,138 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
-  title: 'ReactOS Gaming / NT6 — Documentación Técnica',
-  description: 'Documentación de la rama ReactOS Gaming con soporte WDDM propietario NVIDIA y Dual Kernel NT 5.2 / NT 6.x',
+  title: 'ReactOS Gaming 1.0.0 — Documentación Técnica',
+  description: 'Portal oficial, línea de tiempo, estado de subsistemas y wiki técnica de ReactOS Gaming (NT 6.0.6002 + WDDM NVIDIA + DWM + Chrome 158 + Steam)',
   lang: 'es-ES',
   base: '/reactos-gaming-docs/',
 
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/reactos-gaming-docs/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#0f172a' }],
     ['meta', { name: 'viewport', content: 'width=device-width, initial-scale=1.0' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
-    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap' }],
-    ['script', { src: 'https://cdn.jsdelivr.net/npm/chart.js' }]
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap' }]
   ],
 
   themeConfig: {
-    logo: '/reactos-gaming-docs/favicon.svg',
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/WallUG/reactos-gaming-docs' }
+      { icon: 'github', link: 'https://github.com/WallUG/reactos-gaming' }
     ],
 
     editLink: {
-      pattern: 'https://github.com/WallUG/reactos-gaming-docs/edit/main/:path',
+      pattern: 'https://github.com/WallUG/reactos-gaming-docs/edit/main/docs/:path',
       text: 'Sugerir cambios en esta página'
     },
 
     footer: {
-      message: 'Released under the GPL-2.0-only license.',
+      message: 'Documentación de ReactOS Gaming 1.0.0 (rama feat/nt6-integration) — Licencia GPL-2.0-only.',
       copyright: 'Copyright © 2026 ReactOS Gaming'
     },
 
     nav: [
       { text: 'Inicio', link: '/' },
-      { text: 'Mapa del Sistema', link: '/mapa-sistema.html' },
-      { text: 'Dashboard', link: '/dashboard/estado-sistemas.html' },
-      { text: 'Hardware', link: '/dashboard/hardware.html' },
-      { text: 'Compatibilidad', link: '/dashboard/compatibilidad.html' },
-      { text: 'Roadmap', link: '/dashboard/roadmap.html' },
-      { text: 'Kernel', link: '/kernel/vision-general.html' },
-      { text: 'Graficos y Gaming', link: '/gaming/win32k-gdi-user.html' },
-      { text: 'Drivers', link: '/drivers/sistemas-archivos.html' },
-      { text: 'Modo Usuario', link: '/usermode/ntdll-smss-csrss.html' },
-      { text: 'Depuracion', link: '/debug/arnes-regresion-vision-general.html' },
-      { text: 'Desarrolladores', link: '/dev/empezar-aqui.html' }
+      { text: 'Línea de Tiempo', link: '/dashboard/linea-tiempo' },
+      { text: 'Estado de Sistemas', link: '/dashboard/estado-sistemas' },
+      { text: 'Mapa del Sistema', link: '/mapa-sistema' },
+      { text: 'Compatibilidad', link: '/dashboard/compatibilidad' },
+      { text: 'Hardware', link: '/dashboard/hardware' },
+      { text: 'Roadmap', link: '/dashboard/roadmap' }
     ],
 
     sidebar: {
       '/': [
         {
-          text: 'Portal y Dashboards',
+          text: 'Portal, Progreso e Hitos',
           items: [
-            { text: 'Inicio', link: '/' },
-            { text: 'Estado de Sistemas', link: '/dashboard/estado-sistemas.html' },
-            { text: 'Soporte de Hardware', link: '/dashboard/hardware.html' },
-            { text: 'Matriz de Compatibilidad', link: '/dashboard/compatibilidad.html' },
-            { text: 'Hoja de Ruta', link: '/dashboard/roadmap.html' }
+            { text: 'Inicio y Resumen Ejecutivo', link: '/' },
+            { text: 'Línea de Tiempo e Hitos', link: '/dashboard/linea-tiempo' },
+            { text: 'Estado de Sistemas y Módulos', link: '/dashboard/estado-sistemas' },
+            { text: 'Mapa Interactivo del Sistema', link: '/mapa-sistema' },
+            { text: 'Soporte de Hardware Real', link: '/dashboard/hardware' },
+            { text: 'Matriz de Compatibilidad', link: '/dashboard/compatibilidad' },
+            { text: 'Hoja de Ruta y Puertas G1–G8', link: '/dashboard/roadmap' }
           ]
         },
         {
-          text: 'Arquitectura del Nucleo y Arranque',
+          text: 'Subsistema Gráfico, WDDM, DWM y Gaming',
           items: [
-            { text: 'Vision General', link: '/kernel/vision-general.html' },
-            { text: 'Dual Kernel NT 5.2 / NT 6.x', link: '/kernel/dual-kernel-nt52-nt6.html' },
-            { text: 'FreeLoader, Arranque y ACPI', link: '/kernel/freeloader-boot.html' },
-            { text: 'HAL — Capa de Abstraccion de Hardware', link: '/kernel/hal.html' },
-            { text: 'Multinucleo SMP y Mononucleo UP', link: '/kernel/smp-multinucleo.html' },
-            { text: 'Gestor de Memoria (Mm)', link: '/kernel/gestor-memoria.html' },
-            { text: 'Procesos e Hilos (Ps)', link: '/kernel/procesos-hilos.html' },
-            { text: 'I/O Manager y PnP', link: '/kernel/gestor-io-pnp.html' },
-            { text: 'Object Manager y Registro', link: '/kernel/gestor-objetos-registro.html' },
-            { text: 'Power Manager (Po)', link: '/kernel/gestor-energia.html' },
-            { text: 'Security Reference Monitor y ASLR', link: '/kernel/seguridad-aslr.html' },
-            { text: 'Cache Manager (Cc)', link: '/kernel/cache-manager.html' }
+            { text: 'Arquitectura GPU: XDDM vs WDDM NVIDIA', link: '/gaming/arquitectura-gpu-xddm-wddm' },
+            { text: 'DWM, Compositor y Escena Persistente', link: '/gaming/dwm-compositor' },
+            { text: 'OpenGL ICD (nvoglv32) y Mesa LLVMpipe', link: '/gaming/opengl-mesa' },
+            { text: 'win32k, GDI, CDD y Presentación', link: '/gaming/win32k-gdi-user' },
+            { text: 'DirectX Core y WineD3D', link: '/gaming/directx-core' },
+            { text: 'Vulkan y DXVK', link: '/gaming/vulkan-dxvk' },
+            { text: 'Audio (HDAudio, WaveRT, WASAPI, FFmpeg)', link: '/gaming/audio-multimedia' },
+            { text: 'Input y Gamepads', link: '/gaming/input-gamepads' },
+            { text: 'Optimizaciones Gaming', link: '/gaming/optimizaciones-gaming' },
+            { text: 'Benchmarks y Mediciones Reales', link: '/gaming/benchmarks' }
           ]
         },
         {
-          text: 'Subsistema Grafico y Stack Gaming',
+          text: 'Modo Usuario y Aplicaciones Modernas',
           items: [
-            { text: 'win32k, GDI y USER', link: '/gaming/win32k-gdi-user.html' },
-            { text: 'Arquitectura GPU: XDDM vs WDDM', link: '/gaming/arquitectura-gpu-xddm-wddm.html' },
-            { text: 'DirectX Core', link: '/gaming/directx-core.html' },
-            { text: 'OpenGL y Mesa 3D', link: '/gaming/opengl-mesa.html' },
-            { text: 'Vulkan y DXVK', link: '/gaming/vulkan-dxvk.html' },
-            { text: 'Audio y Multimedia', link: '/gaming/audio-multimedia.html' },
-            { text: 'Input y Gamepads', link: '/gaming/input-gamepads.html' },
-            { text: 'Optimizaciones Gaming', link: '/gaming/optimizaciones-gaming.html' },
-            { text: 'Benchmarks', link: '/gaming/benchmarks.html' }
+            { text: 'Chrome 158, Steam y VLC', link: '/usermode/chrome-steam' },
+            { text: 'APIs Win32 NT 6.0–10.0 y API Sets', link: '/usermode/win32-apis' },
+            { text: 'Shell, Explorer, Caelum y Diálogos Vista+', link: '/usermode/shell-explorer' },
+            { text: 'NTDLL, SMSS, CSRSS y Sincronización', link: '/usermode/ntdll-smss-csrss' },
+            { text: 'Servicios, Red y Seguridad (CNG/ETW)', link: '/usermode/servicios-red-seguridad' },
+            { text: 'Runtimes y Bibliotecas', link: '/usermode/runtimes' },
+            { text: 'RAPPS', link: '/usermode/rapps' },
+            { text: 'Sincronización con Wine', link: '/usermode/sincronizacion-wine' },
+            { text: 'NTVDM y WineVDM', link: '/usermode/ntvdm-winevdm' }
           ]
         },
         {
-          text: 'Almacenamiento, Red y Perifericos',
+          text: 'Arquitectura del Núcleo y Arranque',
           items: [
-            { text: 'Sistemas de Archivos', link: '/drivers/sistemas-archivos.html' },
-            { text: 'Almacenamiento ATA/AHCI/NVMe', link: '/drivers/almacenamiento.html' },
-            { text: 'Pila USB', link: '/drivers/pila-usb.html' },
-            { text: 'Pila de Red TCP/IP', link: '/drivers/red-tcpip.html' },
-            { text: 'Drivers de Red y Wi-Fi', link: '/drivers/drivers-red-wifi.html' },
-            { text: 'Compatibilidad WDM', link: '/drivers/wdm-compatibilidad.html' },
-            { text: 'Virtualizacion', link: '/drivers/virtualizacion.html' }
+            { text: 'Visión General del Núcleo', link: '/kernel/vision-general' },
+            { text: 'Dual Kernel NT 5.2 / NT 6.0.6002', link: '/kernel/dual-kernel-nt52-nt6' },
+            { text: 'Multinúcleo ACPI SMP y Mononúcleo UP', link: '/kernel/smp-multinucleo' },
+            { text: 'FreeLoader, Arranque y Animación RLE4', link: '/kernel/freeloader-boot' },
+            { text: 'HAL — Capa de Abstracción de Hardware', link: '/kernel/hal' },
+            { text: 'Gestor de Memoria (Mm) y PAT WC', link: '/kernel/gestor-memoria' },
+            { text: 'Procesos e Hilos (Ps)', link: '/kernel/procesos-hilos' },
+            { text: 'I/O Manager y PnP (DEVPKEY)', link: '/kernel/gestor-io-pnp' },
+            { text: 'Object Manager y Registro', link: '/kernel/gestor-objetos-registro' },
+            { text: 'Power Manager (Po)', link: '/kernel/gestor-energia' },
+            { text: 'Security Reference Monitor y ASLR', link: '/kernel/seguridad-aslr' },
+            { text: 'Cache Manager (Cc)', link: '/kernel/cache-manager' }
           ]
         },
         {
-          text: 'Modo Usuario y Compatibilidad',
+          text: 'Drivers, Red NDIS 6 y Almacenamiento',
           items: [
-            { text: 'NTDLL, smss y csrss', link: '/usermode/ntdll-smss-csrss.html' },
-            { text: 'APIs Win32 y Cobertura NT', link: '/usermode/win32-apis.html' },
-            { text: 'Integracion con Wine', link: '/usermode/sincronizacion-wine.html' },
-            { text: 'Compatibilidad 16 bits (NTVDM)', link: '/usermode/ntvdm-winevdm.html' },
-            { text: 'Explorador y Shell', link: '/usermode/shell-explorer.html' },
-            { text: 'ReactOS Applications Manager', link: '/usermode/rapps.html' },
-            { text: 'Runtimes (.NET, VC++, OpenAL)', link: '/usermode/runtimes.html' },
-            { text: 'Servicios de Red y Seguridad', link: '/usermode/servicios-red-seguridad.html' }
+            { text: 'Red TCP/IP, AFD, Winsock e IPv6 Loopback', link: '/drivers/red-tcpip' },
+            { text: 'Drivers de Red NDIS 6.0 (rtlh86 / e1000n6)', link: '/drivers/drivers-red-wifi' },
+            { text: 'Almacenamiento (AHCI 64-bit / NVMe)', link: '/drivers/almacenamiento' },
+            { text: 'Sistemas de Archivos (FAT32 / Btrfs / NTFS)', link: '/drivers/sistemas-archivos' },
+            { text: 'Pila USB (UHCI / OHCI / EHCI)', link: '/drivers/pila-usb' },
+            { text: 'Compatibilidad WDM y WDF', link: '/drivers/wdm-compatibilidad' },
+            { text: 'Virtualización (QEMU / KVM)', link: '/drivers/virtualizacion' }
           ]
         },
         {
-          text: 'Depuracion, QA y Arnés de Regresion',
+          text: 'Pruebas, Regresión y Depuración',
           items: [
-            { text: 'Vision General del Arnes', link: '/debug/arnes-regresion-vision-general.html' },
-            { text: 'Validacion de Estructuras y APIs', link: '/debug/validacion-estructuras-apis.html' },
-            { text: 'Validacion de Subsistemas', link: '/debug/validacion-sistemas-subsistemas.html' },
-            { text: 'Ejecutar y Extender el Arnes', link: '/debug/ejecutar-y-extender-arnes.html' },
-            { text: 'Depuracion con WinDbg y GDB', link: '/debug/depuracion-kernel-windbg-gdb.html' }
+            { text: 'Arnés de Regresión y CI (tools/nt6)', link: '/debug/arnes-regresion-vision-general' },
+            { text: 'Ejecutar y Extender el Arnés', link: '/debug/ejecutar-y-extender-arnes' },
+            { text: 'Validación de Estructuras y APIs', link: '/debug/validacion-estructuras-apis' },
+            { text: 'Validación de Sistemas y Subsistemas', link: '/debug/validacion-sistemas-subsistemas' },
+            { text: 'Depuración Kernel (KDBG / WinDbg / GDB)', link: '/debug/depuracion-kernel-windbg-gdb' }
           ]
         },
         {
-          text: 'Guia para Desarrolladores',
+          text: 'Guía para Desarrolladores',
           items: [
-            { text: 'Empezar Aqui', link: '/dev/empezar-aqui.html' },
-            { text: 'Entorno RosBE', link: '/dev/rosbe-entorno.html' },
-            { text: 'Compilacion con CMake', link: '/dev/compilacion-cmake.html' },
-            { text: 'Estructura del Codigo', link: '/dev/estructura-codigo.html' },
-            { text: 'Pruebas y Test Suite', link: '/dev/pruebas-test-suite.html' },
-            { text: 'Guia de Pull Requests', link: '/dev/guia-pull-requests.html' },
-            { text: 'Reportar Bugs', link: '/dev/reportar-bugs.html' },
-            { text: 'Arquitectura x64 y ARM', link: '/dev/arquitectura-x64-arm.html' },
-            { text: 'Glosario Tecnico', link: '/dev/glosario-recursos.html' }
+            { text: 'Empezar Aquí', link: '/dev/empezar-aqui' },
+            { text: 'Entorno RosBE', link: '/dev/rosbe-entorno' },
+            { text: 'Compilación con CMake / Ninja', link: '/dev/compilacion-cmake' },
+            { text: 'Estructura del Código', link: '/dev/estructura-codigo' },
+            { text: 'Pruebas y Test Suite', link: '/dev/pruebas-test-suite' },
+            { text: 'Guía de Pull Requests', link: '/dev/guia-pull-requests' },
+            { text: 'Reportar Bugs', link: '/dev/reportar-bugs' },
+            { text: 'Arquitectura x64 y ARM', link: '/dev/arquitectura-x64-arm' },
+            { text: 'Glosario Técnico', link: '/dev/glosario-recursos' }
           ]
         }
       ]
@@ -150,7 +146,7 @@ export default defineConfig({
 
   vite: {
     optimizeDeps: {
-      include: ['vue', '@vueuse/core']
+      include: ['vue']
     }
   }
 })

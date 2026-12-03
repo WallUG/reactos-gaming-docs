@@ -1,54 +1,28 @@
-# Multinúcleo SMP y Mononúcleo UP
+# Multinúcleo ACPI SMP y Mononúcleo UP
 
-ReactOS Gaming soporta tanto sistemas con un solo procesador (UP) como sistemas con múltiples procesadores (SMP — Symmetric Multiprocessing).
+<StatusBadge status="beta" label="ACPI SMP 4-Core · Beta" /> <StatusBadge status="stable" label="Mononúcleo UP · Stable" /> **Avance estimado: 88%**
 
-## Modelo de Procesadores
+ReactOS Gaming 1.0.0 ha llevado el soporte **ACPI SMP multinúcleo (`halmacpi.dll` + `ntkrnlmp.exe`)** desde pruebas experimentales en QEMU hasta **ejecución diaria confirmada en hardware físico de 4 hilos (BIOSTAR H81MHV3 + Intel Core i3-4170)**, estableciéndolo como configuración x86 predeterminada del instalador (`3a8f4d15877`).
 
-| Modo | Descripción | Estado |
-|------|-------------|--------|
-| UP | Un solo procesador activo | Implementado y probado en hardware real (i3-4170) |
-| SMP | Múltiples procesadores compartiendo memoria | Implementado y probado en QEMU |
+---
 
-## Planificador de Hilos (Scheduler)
+## Hitos Verificados en SMP Real
 
-El scheduler de Windows NT es prioritario y preemptivo. Cada hilo tiene una prioridad asignada y el núcleo selecciona el hilo de mayor prioridad listo para ejecutar.
+1. **Arranque completo a escritorio en 4 hilos (`a70ddf906d4`, `1e4ddb26baa`, `875736776d3`):**
+   - Corregido el DMA de 64 bits en `storahci`/HAL y el bug de KDBG cargando símbolos a `DISPATCH_LEVEL`.
+   - `halmacpi.dll` + `ntkrnlmp.exe` llegan a escritorio completo tras reinicio en placa física H81.
+2. **Sincronización entre núcleos (`Mm` / `Ke` / `HAL`):**
+   - IPI con freeze, shootdown TLB en `Mm`/`SysPte` (`de94d29acef`), inicialización de PAT Write-Combining en todas las CPUs por IPI (`e19aa81cdd7`) y fix de `CR0.WP` en núcleos secundarios (`2133a8dd25e`).
+3. **Estabilidad bajo carga real de Chrome 158 multipestaña (`b2dc3a697df`, `784a8fe7d3b`, `ed5cac302a6`, `6392b8abbb4`):**
+   - Eliminación de BSOD `0x139` por reordenamiento GCC `-O2` en `KeEnterGuardedRegion`.
+   - Cierre de la carrera ABA en `ntoskrnl/ex/handle.c`.
+   - Cierre de la carrera lost-wakeup en `KeyedEvent` / `CondVar` y del assert SMP `Resource->OwnerEntry.OwnerThread == Thread` en `KdpTimeSlipWork` (`ntoskrnl/kd64/kdapi.c`).
+   - Serialización atómica de `PendingRequest` / `WorkQueue` en `ndis.sys` y fix de carrera `RefCount` / deadlock en `tcpip.sys` (`e12aef04b2d`).
 
-### Colas de Prioridad
+---
 
-| Rango | Clase de Prioridad |
-|-------|-------------------|
-| 0-15 | Tiempo real (Realtime) |
-| 16-31 | Alta (High) |
-| 32-47 | Por encima de lo normal (Above Normal) |
-| 48-63 | Normal (Normal) |
-| 64-79 | Por debajo de lo normal (Below Normal) |
-| 80-95 | Baja (Idle) |
+## Pendientes en SMP / HAL
 
-## Afinidad de Procesador
-
-Cada hilo puede tener una máscara de afinidad que especifica en qué procesadores puede ejecutarse. Esto permite:
-
-- Vincular hilos críticos a procesadores específicos.
-- Evitar migraciones de contexto costosas.
-- Aislar cargas de trabajo en núcleos dedicados.
-
-## Espacios de Direcciones y TLB
-
-Cada proceso tiene su propio espacio de direcciones virtuales. Las entradas de la TLB (Translation Lookaside Buffer) se invalidan en cambios de contexto para evitar accesos a memoria incorrectos entre procesos.
-
-## SMP en Hardware Real
-
-La validación en placa BIOSTAR H81MHV3 con i3-4170 (1 core físico, 2 hilos lógicos) confirma:
-
-- Arranque del núcleo en modo UP estable.
-- Pruebas de SMP realizadas en entornos de virtualización (QEMU).
-- El kernel `ntoskrnlmp.exe` se utiliza para configuraciones multiprocesador.
-
-## Sincronización de Procesadores
-
-Para evitar condiciones de carrera en sistemas multiprocesador, el núcleo utiliza:
-
-- **Spinlocks:** Bloqueos de espera activa para secciones críticas cortas.
-- **Exclusive Resources:** Bloqueos de lectores/escritores para estructuras compartidas.
-- **Interlocked Operations:** Operaciones atómicas sobre memoria compartida.
-- **KeSynchronizeExecution:** Sincronización con manejadores de interrupciones.
+- Soporte de interrupciones PCI **MSI / MSI-X** (actualmente se usan interrupciones por línea).
+- Estabilización de apagado/reinicio ACPI limpio (`PoStartNextPowerIrp`).
+- Pruebas prolongadas de estrés SMP combinando WDDM NVIDIA + DWM + Chrome + juegos 3D.

@@ -1,77 +1,30 @@
-# FreeLoader, Arranque y ACPI
+# FreeLoader, Arranque, Marca 1.0.0 y Animación Gaming
 
-## FreeLoader
+<StatusBadge status="stable" /> **Avance estimado: 85%**
 
-FreeLoader es el gestor de arranque de ReactOS. Es responsable de:
+El subsistema de arranque e identidad de **ReactOS Gaming 1.0.0** combina compatibilidad BIOS/UEFI, detección multiprocesador ACPI por defecto y una pantalla de arranque animada propia sin impacto medible en el tiempo de inicio.
 
-1. Leer la configuración de arranque desde `freeldr.ini`.
-2. Cargar el núcleo (`ntoskrnl.exe`) en memoria.
-3. Cargar el HAL (`hal.dll`) y los controladores de arranque críticos.
-4. Transferir el control al punto de entrada del núcleo.
+---
 
-### Archivos de Configuración
+## Identidad ReactOS Gaming 1.0.0 (26 Nov 2026)
 
-| Archivo | Propósito |
-|---------|-----------|
-| `freeldr.ini` | Entradas de arranque, opciones del kernel, partición activa |
-| `boot.ini` (opcional) | Compatibilidad con formato de arranque de Windows NT |
+- **Versión del núcleo:** elevada de `0.4.17` a **`1.0.0`** (`KERNEL_VERSION_STR "1.0.0-x86-dev"`, commit `b21a6c8364a`), reportando compatibilidad **Windows NT 6.0 Build 6002 SP2**.
+- **Marca unificada:** actualización de 645 archivos (incluyendo 194 archivos de idioma) y 873 objetivos `.res` con el nombre visible **ReactOS Gaming**, nuevos logotipos e iconos (`27d81f7b9fd`, `7bbd59daf9f`).
 
-### Opciones de Arranque Relevantes
+---
 
-- `/DEBUG`: Activa la salida de depuración por puerto serie.
-- `/DEBUGPORT=COM1`: Configura el puerto de depuración.
-- `/BAUDRATE=115200`: Velocidad del puerto serie de depuración.
-- `/SOS`: Muestra los controladores cargados durante el arranque.
+## Animación de Arranque Gaming RLE4 (`ntoskrnl/inbv/bootanim.c`)
 
-## Arranque en Modo Legacy BIOS
+Implementada en la Etapa 7 (`a71c6161df7`, documentada en `docs/nt6/ETAPA7-ANIMACION-ARRANQUE.md`):
+- Gráficos RLE4 propios (`gaming_header.bmp`, `gaming_footer.bmp`) con **ventilador de GPU animado** mediante rotación de paleta cada 80 ms (bajo consumo de CPU).
+- **16 LEDs POST PCIe x16** reflejando el progreso real de inicialización del kernel.
+- **Cero penalización de arranque:** mediana medida de **23.0 s** frente a **23.5 s** sin animación.
 
-En sistemas con BIOS tradicional, el proceso de arranque sigue esta secuencia:
+---
 
-1. POST del firmware.
-2. Carga del sector de arranque (MBR/VBR).
-3. Ejecución de FreeLoader.
-4. Carga del núcleo y HAL.
-5. Inicialización de gestores del kernel.
-6. Inicio de `smss.exe` y subsistemas de usuario.
+## Instalador e ISOs Automatizadas
 
-## Arranque en Modo UEFI
-
-El soporte UEFI está en desarrollo. Actualmente se prioriza el arranque Legacy BIOS para validación en hardware real (H81MHV3).
-
-## ACPI (Advanced Configuration and Power Interface)
-
-ACPI proporciona al sistema operativo una interfaz estandarizada para:
-
-- Enumeración de dispositivos no Plug and Play.
-- Gestión de energía y estados de suspensión.
-- Tablas de descripción de hardware (FACP, MADT, XSDT).
-- Temporizadores y control de interrupciones.
-
-### Implementación en ReactOS Gaming
-
-| Componente | Estado | Detalle |
-|------------|--------|---------|
-| HAL ACPI (`halacpi`) | Implementado | Soporte para tablas ACPI v5.0 |
-| APIC | Implementado | Controlador de interrupciones multiprocesador |
-| Temporizador ACPI | Implementado | Temporizador de fondo para gestión de energía |
-| PnP ACPI | Parcial | Enumeración de dispositivos mediante tablas ACPI |
-
-### Tablas ACPI Soportadas
-
-| Tabla | Descripción | Estado |
-|-------|-------------|--------|
-| XSDT | Extended System Description Table | Implementado |
-| FACP | Fixed ACPI Description Table | Implementado |
-| MADT | Multiple APIC Description Table | Implementado |
-| DSDT | Differentiated System Description Table | Parcial |
-
-## Secuencia de Inicialización del Núcleo
-
-1. `KiSystemStartup`: Punto de entrada principal del núcleo.
-2. `HalInitializeProcessor`: Inicialización del procesador de arranque (BSP).
-3. `MmInitSystem`: Inicialización del gestor de memoria.
-4. `ObInitSystem`: Inicialización del gestor de objetos.
-5. `ExInitSystem`: Inicialización del gestor ejecutivo.
-6. `IoInitSystem`: Inicialización del gestor de E/S y PnP.
-7. `PspInitSystem`: Inicialización de procesos y hilos del sistema.
-8. `SmssStart`: Lanzamiento del Session Manager.
+- **Tipo de equipo x86 predeterminado:** ACPI Multiprocesador (`halmacpi.dll` + `ntkrnlmp.exe`, `3a8f4d15877`).
+- **KnownDlls reparados (`b57b9e0d8c8`, 30 nov):** `lz32.dll`, `rsabase.dll` y `softpub.dll` ahora incluyen `IMAGE_FILE_DLL` (`0x2306`), eliminando el crash fatal `0xc000021a` en `smss.exe`.
+- **Workflow de publicación:** `.github/workflows/nt6-release.yml` genera ISOs Release limpias; para pruebas físicas con GPU propietaria se compilan variantes con `-DNT6_NVIDIA_DRIVER=ON` (incluyendo `nvlddmkm.sys` + `nvoglv32.dll` + `RTKVHDA.sys` + `rtlh86.sys`).
+- **Pendiente conocido:** al finalizar el setup en disco, el reinicio puede detenerse en *"Flushing cache"* debido a `PoStartNextPowerIrp` (`UNIMPLEMENTED`), requiriendo reinicio manual.

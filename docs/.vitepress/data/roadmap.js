@@ -1,38 +1,71 @@
+export const dwmGates = [
+  { gate: 'G1', title: 'Inventario y causa raíz', status: 'wip', progress: 75, summary: 'P0 completado (inventario de fallos); P5 en curso aislando 0x9c0 (createDc) y ST_VA_UPDATE 0xc00000e8.' },
+  { gate: 'G2', title: 'Composición mínima en un monitor', status: 'stable', progress: 100, summary: 'CERRADA (1 dic 2026) en GT 710 real: staging VRAM→CPU, handover, coordenadas locales, clipping, z-order y 2 apps OpenGL.' },
+  { gate: 'G3', title: 'Superficies compartidas reales por HWND', status: 'stable', progress: 100, summary: 'CERRADA (2 dic 2026): DwmpDxGet/UpdateWindowSharedSurface con secciones reales, concurrencia, resize y muerte anormal (dwmsharetest PASS).' },
+  { gate: 'G4', title: 'DWM experimental con fallback A/B', status: 'stable', progress: 100, summary: 'CERRADA (2 dic 2026): OFF por defecto, dwmtest --on y transiciones OFF→ON→OFF y ON→fallo→OFF validadas en GT 710.' },
+  { gate: 'G5', title: 'Cierre de fallos residuales del driver NVIDIA', status: 'wip', progress: 45, summary: '0xc0000008 resuelto por caché primary por dispositivo; drenaje de fences aplicado; restan 0x9c0, ST_VA_UPDATE 0xc00000e8 y MMU/PGRAPH.' },
+  { gate: 'G6', title: 'Validación completa de aplicaciones (3D, Chrome, Steam)', status: 'alpha', progress: 50, summary: 'Chrome 158 usable y SteamCMD usable; GPU Caps y NvStereo renderizan en GT 710; faltan 30 s sin fugas, Steam CEF y juegos D3D sobre WDDM.' },
+  { gate: 'G7', title: 'Composición DWM 100% GPU (sin staging CPU en el compositor)', status: 'planned', progress: 15, summary: 'La presentación del escritorio directo ya es 100% por GPU (fin del modo híbrido PRAMIN); G7 retira el staging CPU del compositor DWM experimental (sin flip).' },
+  { gate: 'G8', title: 'Flip opcional independiente + VSync + activación global', status: 'planned', progress: 5, summary: 'Cola de presents, fences de scanout, VSync, cursor por hardware, rollback de hotplug y activación global reversible de DWM.' }
+]
+
 export const roadmap = [
   {
-    version: '0.5.0',
-    title: 'WDDM Completo y Presentacion por GPU',
-    status: 'en-progreso',
+    version: '1.0.0-alpha',
+    title: 'Dual Kernel NT 6.0, Chrome 158, Audio Real y Primer 3D OpenGL en GT 710',
+    status: 'stable',
+    progress: 100,
     items: [
-      { text: 'GPU lee RAM del sistema (tabla de paginas de apertura en VRAM)', done: false },
-      { text: 'Invalidacion de TLB para nuevas PTEs', done: false },
-      { text: 'Presentacion por GPU (scanout a 0x300000)', done: false },
-      { text: 'OpenGL ICD funcional (nvoglv32 Render OK)', done: false }
+      { text: 'Dual Kernel NT 5.2 / NT 6.0.6002 SP2 + ACPI SMP 4 hilos en PC real', done: true },
+      { text: 'Audio limpio Realtek ALC662 (RTKVHDA + WaveRT + 6 fixes DMA) y WASAPI 0% dropouts', done: true },
+      { text: 'Google Chrome 158 oficial con sandbox, 60 Hz, multipestaña SMP, YouTube y descargas', done: true },
+      { text: 'SteamCMD descargando depots reales (67.8 MB) y Steam x32 WebUI conectado', done: true },
+      { text: 'Presentación del escritorio 100% por GPU (fin del modo híbrido CPU/PRAMIN) vía SHADOWSURFACE Blit NVIDIA', done: true },
+      { text: 'Programas 3D abriendo y presentando directamente por OpenGL hardware (nvoglv32.dll, grctx=0x40020004)', done: true },
+      { text: 'Puertas DWM G2, G3 y G4 cerradas en hardware real + Identidad ReactOS Gaming 1.0.0 y tema Caelum', done: true }
     ]
   },
   {
-    version: '0.6.0',
-    title: 'DirectX 11 y Vulkan',
-    status: 'planeado',
+    version: '1.0.0-beta',
+    title: 'Estabilización P5/G5, Escena DWM Persistente, Hotplug Real y Steam GUI',
+    status: 'wip',
+    progress: 55,
     items: [
-      { text: 'Capa WineD3D para D3D 8/9/10/11', done: false },
-      { text: 'Soporte Vulkan y traduccion DXVK', done: false },
-      { text: 'Aceleracion 3D en maquinas virtuales', done: false }
+      { text: 'Validar visualmente escena DWM persistente con arbitraje de scanout (dwm-scene4.iso, HEAD b1b3bc02e2f)', done: false },
+      { text: 'Cerrar crash de teardown nvoglv32+0xa0820c (0x9c0) y ST_VA_UPDATE 0xc00000e8 (P5/G5)', done: false },
+      { text: 'Validar hotplug físico VGA↔HDMI con rollback de CommitVidPn y cursor por hardware', done: false },
+      { text: 'Resolver CHECK de Chromium 126 en steamwebhelper.exe (Steam x32 GUI completo)', done: false },
+      { text: 'Completar verificación real de rtlh86.sys (Realtek NDIS 6) y apagado limpio PoStartNextPowerIrp', done: false }
     ]
   },
   {
-    version: '0.7.0',
-    title: 'Estabilizacion x64 y ASLR',
-    status: 'planeado',
+    version: '1.1.0',
+    title: 'Composición 100% GPU (G7/G8), Direct3D sobre WDDM y Vulkan',
+    status: 'planned',
+    progress: 15,
     items: [
-      { text: 'Compilacion nativa x86-64', done: false },
-      { text: 'Soporte ASLR (Address Space Layout Randomization)', done: false },
-      { text: 'ARM64 experimental', done: false }
+      { text: 'Eliminar copia CPU por frame en el compositor DWM (Puerta G7) y habilitar Flip + VSync opcional (G8)', done: false },
+      { text: 'Completar los 25 exports D3DKMT* de D3D11 (monitored fences / keyed mutexes) e integrar nvd3dum.dll', done: false },
+      { text: 'Validar Halo CE y juegos DirectX 9/10/11 sobre WDDM 365.19 + aceleración GPU en Chrome', done: false },
+      { text: 'Evolucionar wddm_icd hacia soporte funcional de Vulkan / DXVK y driver genérico hdaudio.sys', done: false }
+    ]
+  },
+  {
+    version: '1.2.0',
+    title: 'Arquitectura x86-64, USB 3.0 (xHCI) y Seguridad Moderna',
+    status: 'planned',
+    progress: 5,
+    items: [
+      { text: 'Compilación y estabilización nativa x86-64 (habilitando drivers y juegos modernos de 64 bits)', done: false },
+      { text: 'Soporte de controlador USB 3.0 (xHCI) e interrupciones PCI MSI / MSI-X', done: false },
+      { text: 'Soporte IPv6 nativo en la pila TCP/IP y ASLR completo', done: false }
     ]
   }
 ]
 
-export const getRoadmapProgress = (items) => {
-  const done = items.filter(i => i.done).length
-  return Math.round((done / items.length) * 100)
+export const roadmapStatus = {
+  stable: { label: 'Completado', class: 'badge-stable' },
+  wip: { label: 'En Progreso', class: 'badge-wip' },
+  alpha: { label: 'Alpha', class: 'badge-alpha' },
+  planned: { label: 'Planeado', class: 'badge-planned' }
 }
