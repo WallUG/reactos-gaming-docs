@@ -23,7 +23,7 @@ Esta página documenta cómo reportar fallos en ReactOS Gaming usando las planti
 
 | Campo | Descripción |
 |-------|-------------|
-| Versión / Commit | Commit de ReactOS Gaming (ej. `b1b3bc02e2f`). |
+| Versión / Commit | Commit de ReactOS Gaming (ej. `ec4dc1cf25d`). |
 | Núcleo afectado | NT 5.2 (UP/SMP), NT 6.x, o ambos. |
 | Gravedad | Bloqueante, Alto, Medio o Bajo. |
 | Pasos para reproducir | Pasos exactos para reproducir el fallo. |
@@ -37,7 +37,7 @@ Esta página documenta cómo reportar fallos en ReactOS Gaming usando las planti
 ```
 Título: [Bug] DxgkDdiRender falla con 0xc00000e8 en GT 710
 
-Versión: b1b3bc02e2f
+Versión: ec4dc1cf25d
 Núcleo: NT 6.x
 Gravedad: Bloqueante
 

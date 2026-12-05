@@ -1,8 +1,8 @@
 # DWM, Compositor de Escritorio y Escena Persistente
 
-<StatusBadge status="experimental" /> **Avance estimado: 55%** · Puertas **G2, G3 y G4 cerradas** en NVIDIA GT 710 física · Escena persistente con arbitraje de scanout en pruebas (`HEAD b1b3bc02e2f`)
+<StatusBadge status="experimental" /> **Avance estimado: 58%** · Puertas **G2, G3 y G4 cerradas** en NVIDIA GT 710 física · Escena NT 6.1 reducida con arbitraje de scanout en validación (actualizado al 5 dic 2026)
 
-Esta página documenta la arquitectura, el progreso verificado y las puertas de aceptación del **Desktop Window Manager (DWM)** y el compositor `milcore` en ReactOS Gaming 1.0.0 (`docs/nt6/PLAN-PRESENTACION-DWM-GPU.md`).
+Esta página documenta la arquitectura, el progreso verificado y las puertas de aceptación del **Desktop Window Manager (DWM)** y el compositor `milcore` en ReactOS Gaming 1.0.0.
 
 ---
 
@@ -44,15 +44,15 @@ Esta página documenta la arquitectura, el progreso verificado y las puertas de 
 
 ---
 
-## Trabajo Actual: Escena Persistente con Z-Order (2–3 Dic 2026)
+## Trabajo Actual: Escena Persistente con Z-Order (2–4 Dic 2026)
 
-Los commits `5f41e4f17b0`, `b18ec816335` y `b1b3bc02e2f` (HEAD actual) implementan la **escena persistente experimental con arbitraje de scanout**:
+Los commits `5f41e4f17b0`, `b18ec816335` y `b1b3bc02e2f` implementaron la **escena persistente experimental con arbitraje de scanout**, y `c40482306b3`, `99eee08ef1a`, `bff43aa64f9` y `ad5f6489e46` (3–4 dic) separaron el timer del handover, correlacionaron transiciones, abrieron superficies por process ID y construyeron una **escena NT 6.1 reducida**:
 
 - `MilCoreCompositorCompose` copia el escritorio GDI real y superpone las secciones OpenGL activas en **z-order**, recortando cada ventana con `HRGN` frente a ventanas superiores y refrescando cada 30 ms únicamente cuando DWM está activo.
 - Al cerrar una ventana OpenGL se invalida su rectángulo anterior evitando imágenes congeladas.
 - Se separó la escena global (`DxgKrnlSceneSurface` / `SceneControl`) del descriptor de handover de aplicaciones, despachándola mediante **`IOCTL_DXGKRNL_COMPOSITOR_PRESENT`** hacia `DxgkIntWvPresentComposedScene` (bajo `g_WvSceneMutex`) y publicando `ComposedSequence`/`ComposedCount` únicamente ante un `FrameReady` real.
 - **Arbitraje de scanout (`b1b3bc02e2f`):** con DWM activo, el worker de sombra GDI cede la pantalla para que la escena compuesta sea la única fuente de scanout y cada `Present` de ventana usa las dimensiones del modo activo de la escena (evitando el fallback por discrepancia de tamaño de staging). Al volver a `OFF` se reactiva de inmediato el camino directo GPU.
-- **Estado:** ISO `bootcd-release-con-nvidia-dwm-scene4.iso` (md5 `54e2cc14d7bbd84d2a4acd7108bec87e`) compilada; pendiente validación visual en la GT 710 real.
+- **Estado:** compilado e integrado en las ISOs actuales (DWM sigue `OFF` por defecto con fallback directo GPU); pendiente validación visual prolongada en la GT 710 real.
 
 ---
 
