@@ -17,7 +17,7 @@ export const hardware = {
     deviceId: '128b',
     driver: 'nvlddmkm.sys 365.19 + nvoglv32.dll (WDDM 1.3)',
     status: 'beta',
-    notes: 'Presentación del escritorio 100% por GPU (ya no híbrida CPU/PRAMIN: SHADOWSURFACE Blit hardware), programas 3D abriendo y presentando directamente por OpenGL hardware (nvoglv32.dll, grctx=0x40020004), DWM experimental G2/G3/G4 cerradas y modos dinámicos del monitor.'
+    notes: 'Escritorio 100% por GPU (SHADOWSURFACE Blit), cambio de resolución en vivo 100% cerrado, cursor por hardware WDDM, reciclaje de VRAM/apertura, Steam 2026 GUI (25–60 FPS) y programas 3D OpenGL hardware.'
   },
   network: {
     name: 'Realtek RTL8136 / RTL8168 Ethernet',
@@ -41,13 +41,13 @@ export const hardware = {
     status: 'usable'
   },
   storage: {
-    types: ['FAT32', 'NTFS', 'Btrfs (>4 GiB)', 'Ext2/3/4', 'ATA/IDE', 'AHCI DMA 64-bit', 'NVMe'],
+    types: ['FAT32', 'Btrfs RW (>4 GiB · SSE4.2 · BOOT_START)', 'NTFS', 'Ext2/3/4', 'ATA/IDE', 'AHCI DMA 64-bit', 'NVMe'],
     status: 'usable'
   },
   usb: {
     versions: ['UHCI (USB 1.1)', 'OHCI (USB 1.1)', 'EHCI (USB 2.0)'],
-    status: 'alpha',
-    notes: 'Teclado/ratón y almacenamiento USB 2.0 funcionales; xHCI / USB 3.0 pendiente.'
+    status: 'beta',
+    notes: 'Teclado, ratón y unidades USB 2.0 con hot-plug corregido (sin deadlocks ni STALL EHCI); xHCI / USB 3.0 pendiente para v1.2.0.'
   }
 }
 

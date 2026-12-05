@@ -1,6 +1,6 @@
 # Dashboard: Estado de Sistemas y Módulos
 
-Esta página presenta el estado verificado al **3 de diciembre de 2026** (`feat/nt6-integration`, HEAD `b1b3bc02e2f`, **1,103 commits**) de los **13 subsistemas principales** de ReactOS Gaming 1.0.0.
+Esta página presenta el estado verificado al **5 de diciembre de 2026** (`feat/nt6-integration`, HEAD `ec4dc1cf25d`, **794 commits**) de los **14 subsistemas principales** de ReactOS Gaming 1.0.0.
 
 <ProgressBars />
 
@@ -29,11 +29,11 @@ Para reflejar con honestidad técnica qué está listo y qué sigue en construcc
 | Métrica | Valor verificado | Contexto |
 |---|---|---|
 | **Versión del sistema** | **ReactOS Gaming 1.0.0** | `NT 6.0.6002 SP2` (`DLL_EXPORT_VERSION=0x600`, Dual NT 5.2 / 6.x) |
-| **Commits en rama** | **1,103 commits** | 20 oct – 3 dic 2026 (`159` oct, `889` nov, `55` dic 1–3) |
-| **Volumen de cambios** | **1,497 archivos** | `+160,523` inserciones / `-7,758` eliminaciones frente a `main` |
-| **Avance promedio global** | **74%** | Promedio ponderado honesto de los 13 subsistemas activos |
-| **Regresión WDDM `dxgkrnl`** | **271 / 271 (100%)** | 12 suites base sin fallos; `KsecBCrypt` 104/104; `IOCP` 74/74 |
-| **Puertas DWM cerradas** | **G2, G3 y G4** | Validado en NVIDIA GT 710 física; escena persistente en pruebas |
+| **Commits en rama** | **794 commits** | 20 oct – 5 dic 2026 (`158` oct, `557` nov, `79` dic 1–5) |
+| **Volumen de cambios** | **1,490 archivos** | `+123,389` inserciones / `-8,774` eliminaciones frente a `main` |
+| **Avance promedio global** | **79%** | Promedio ponderado honesto de los 14 subsistemas activos |
+| **Regresión WDDM `dxgkrnl`** | **271 / 271 (100%)** | 12 suites base sin fallos; SMP 4 smoke PASS (23.0 s); `KsecBCrypt` 104/104; `IOCP` 74/74 |
+| **Puertas DWM cerradas** | **G2, G3 y G4** | Validado en NVIDIA GT 710 física; Steam 2026 GUI y resolución en vivo 100% cerrados |
 
 ---
 

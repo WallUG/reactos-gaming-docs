@@ -1,6 +1,6 @@
 # Dashboard: Matriz de Compatibilidad
 
-Estado verificado de navegadores modernos, plataformas gaming, benchmarks 3D, juegos y suites del sistema en **ReactOS Gaming 1.0.0** (`feat/nt6-integration`, actualizado al **3 de diciembre de 2026**).
+Estado verificado de navegadores modernos, plataformas gaming, benchmarks 3D, juegos y suites del sistema en **ReactOS Gaming 1.0.0** (`feat/nt6-integration`, actualizado al **5 de diciembre de 2026**).
 
 <CompatibilityTable />
 
@@ -18,7 +18,7 @@ Estado verificado de navegadores modernos, plataformas gaming, benchmarks 3D, ju
 
 ---
 
-## Destacados Verificados (Nov 27 – Dic 3, 2026)
+## Destacados Verificados (Nov 27 – Dic 5, 2026)
 
 ### Google Chrome 158 (`158.0.8127.89`) — <StatusBadge status="usable" />
 - Instalación oficial directa con `ChromeStandaloneSetup.exe` (GoogleUpdater 159) sin parches ni `--no-sandbox`.
@@ -32,9 +32,10 @@ Estado verificado de navegadores modernos, plataformas gaming, benchmarks 3D, ju
 - Probados en cualquier orden, simultáneamente con superposición, cambio de z-order, movimiento, redimensionado y pantalla completa (`1,265`, `564`, `545` y `442` `D3DKMTPresent -> 0x0`).
 - **Pendiente (P5):** crash de cierre `nvoglv32+0xa0820c` (`0x9c0`) en GPU Caps Viewer y 4 `Render -> 0xc00000e8` (`ST_VA_UPDATE`).
 
-### SteamCMD (<StatusBadge status="usable" />) y Steam x32 GUI (<StatusBadge status="alpha" />)
+### Steam 2026 GUI (<StatusBadge status="beta" />) y SteamCMD (<StatusBadge status="usable" />)
+- **Steam 2026 Cliente GUI (hito 5 dic 2026):** operativo de extremo a extremo en hardware físico **NVIDIA GT 710 WDDM** sin parches en el binario oficial: inicio de sesión, lista y chat de amigos, tienda/portada, noticias y biblioteca completa a **25–60 FPS** (`afd.sys` >8 KB, `WSPDisconnectEx`, ordinales Dark Mode de `uxtheme.dll`, `VadDevicePhysicalMemory` y fallback GDI de swapchain en WineD3D).
+- **Soporte para juegos >4 GiB:** totalmente compatible con particiones secundarias **Btrfs (`D:`)** montadas automáticamente al arranque (`BOOT_START`) con CRC32C SSE4.2 y reporte `"NTFS"` a aplicaciones Win32.
 - **SteamCMD:** autoactualización de 43.5 MB, conexión WebSocket/TLS 1.2 con Valve, login anónimo y descarga íntegra validada del depot App 1007 (67.8 MB).
-- **Steam x32 GUI:** instala, inicializa el transporte WebUI local y conecta el WebSocket (`127.0.0.1`) tras añadir emulación IPv6 loopback, `SIO_KEEPALIVE_VALS` y corregir `AfdSuperAccept`; `steam.exe` muestra su UI nativa. Pendiente resolver `STATUS_BREAKPOINT` de CEF en `steamwebhelper.exe` (`libcef.dll+0x4C36732`).
 
 ### VLC 3.0.23 (<StatusBadge status="usable" />) y Halo Combat Evolved (<StatusBadge status="usable" />)
 - **VLC 3.0.23:** crash inicial en `libvlccore.dll` corregido el 27 nov trasladando `WaitOnAddress` a `kernelbase_ros.dll`.

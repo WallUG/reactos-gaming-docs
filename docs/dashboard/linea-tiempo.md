@@ -1,6 +1,6 @@
 # Línea de Tiempo e Hitos de ReactOS Gaming
 
-Esta vista cronológica interactiva documenta la evolución completa de la rama **`feat/nt6-integration`** (y su punto de partida en `main`) basada directamente en el historial de Git (**1,103 commits**, **1,497 archivos**, **+160,523 líneas**) y en los registros de evidencia en hardware real (`docs/nt6/ESTADO-ACTUAL.md`, `PLAN-PRESENTACION-DWM-GPU.md`, `AUDITORIA-PRESENTACION-NVIDIA.md`).
+Esta vista cronológica interactiva documenta la evolución completa de la rama **`feat/nt6-integration`** (y su punto de partida en `main`) basada directamente en el historial de Git (**794 commits**, **1,490 archivos**, **+123,389 líneas**) y en las validaciones confirmadas en hardware físico real.
 
 Usa los filtros por categoría, el interruptor **«Solo hitos mayores»**, el orden cronológico o el buscador para inspeccionar cualquier avance, commit o subsistema.
 
@@ -21,4 +21,6 @@ Usa los filtros por categoría, el interruptor **«Solo hitos mayores»**, el or
 | **Etapa 8: SteamCMD, CNG y NDIS 6.0** | 21–22 nov 2026 | <StatusBadge status="usable" /> | SteamCMD descarga depot real de 67.8 MB; `ksecdd` CNG 104/104; NDIS 6.0 (35 exports + `e1000n6`). |
 | **Hardware Real SMP + WaveRT** | 23–24 nov 2026 | <StatusBadge status="usable" /> | Escritorio ACPI SMP 4 hilos confirmado en placa H81 + `RTKVHDA.sys` WaveRT sin Código 10. |
 | **Chrome 158 + Marca 1.0.0 + Audio Real** | 24–28 nov 2026 | <StatusBadge status="usable" /> | Chrome 158 con sandbox, 60 Hz, multipestaña SMP y descargas; audio ALC662 limpio en PC real; ReactOS Gaming 1.0.0; Steam WebUI conectado. |
-| **Hito OpenGL 3D GT 710 + DWM G2–G4 + GDI GPU** | 29 nov – 3 dic 2026 | <StatusBadge status="beta" /> | `grctx=0x40020004`, OpenGL 3D real en GT 710, GDI `SHADOWSURFACE` por GPU sin PRAMIN, Puertas DWM G2/G3/G4 cerradas, modos dinámicos, hotplug baseline y escena persistente arbitrada (`b1b3bc02e2f`). |
+| **Hito OpenGL 3D GT 710 + DWM G2–G4 + GDI GPU** | 29 nov – 3 dic 2026 | <StatusBadge status="beta" /> | `grctx=0x40020004`, OpenGL 3D real en GT 710, GDI `SHADOWSURFACE` por GPU sin PRAMIN, Puertas DWM G2/G3/G4 cerradas, modos dinámicos, cursor hardware y escena persistente arbitrada. |
+| **WDDM Resolución 100% + USB Hot-Plug + Apagado PnP** | 3–5 dic 2026 | <StatusBadge status="beta" /> | Cambio de resolución en vivo cerrado al 100% en GT 710 (`2815f859d76`), reciclaje VRAM/apertura, drivers NVIDIA en `reactos.cab`, hot-plug USB 2.0 seguro y apagado PnP *bottom-up* (`91133a20e56`). |
+| **Steam 2026 GUI Completo + Btrfs & Setup Multi-Partición** | 5 dic 2026 | <StatusBadge status="usable" /> | Cliente Steam 2026 GUI operativo (login, chat, tienda, noticias, biblioteca a 25–60 FPS en GT 710) + Btrfs `BOOT_START` / SSE4.2 / reporte NTFS / fin BugCheck `0xCA` + formateo multi-partición en instalador GUI (`ec4dc1cf25d`). |

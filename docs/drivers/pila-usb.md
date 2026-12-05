@@ -82,10 +82,14 @@ Hardware USB (controlador de host, puertos, dispositivos)
 | USB 1.1 OHCI/UHCI | Varios | Implementado | Funcional para teclados y ratones legacy. |
 | USB 3.0 xHCI | Varios | No implementado | Puertos USB 3.0 no funcionan en ReactOS Gaming. |
 
+## Mejoras Recientes de Hot-Plug USB 2.0 (3–4 dic 2026)
+
+- **Propagación PnP al expulsar dispositivos (`8cdf7d4b68c`):** `DNF_DEVICE_GONE` se propaga correctamente a los nodos hijos, evitando `ASSERT` del kernel al desconectar unidades USB en caliente.
+- **Hot-plug sin bloqueos ni congelamientos de escritorio (`eaffc34d91c`):** corrección de deadlock en hot-plug USB, recuperación de condición `STALL` en EHCI y corrección del broadcast síncrono en Explorer al conectar o retirar pendrives.
+
 ## Limitaciones Conocidas
 
-- No hay soporte para USB 3.0 (xHCI); los puertos USB 3.0 no funcionan en la placa real.
-- El hotplug de dispositivos USB tiene soporte limitado; puede requerir reinicio para detectar nuevos dispositivos.
+- No hay soporte para USB 3.0 (xHCI); los puertos USB 3.0 no funcionan en la placa real (planificado para v1.2.0).
 - Algunos dispositivos USB complejos (cámaras web, escáneres) no son compatibles.
 - No hay soporte para USB PD (Power Delivery) ni modo alternativo.
 

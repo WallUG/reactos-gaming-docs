@@ -12,6 +12,66 @@ export const timelineCategories = [
 
 export const timelineEvents = [
   {
+    id: 'btrfs-setup-enduser-ready',
+    date: '2026-12-05',
+    displayDate: '5 Dic 2026',
+    phase: 'Usabilidad Final: Btrfs & Instalador Multi-Partición',
+    title: 'Btrfs listo para usuarios finales (BOOT_START, SSE4.2, reporte NTFS) + Instalador GUI multi-partición',
+    category: 'kernel',
+    status: 'usable',
+    impact: 'hito-mayor',
+    commits: ['ec4dc1cf25d', '8b6c0762ea3', '95517967475'],
+    modules: ['drivers/filesystems/btrfs/', 'ntoskrnl/fsrtl/', 'base/setup/reactos/drivepage.c', 'boot/bootdata/hivesys.inf'],
+    summary: 'Preparación completa de Btrfs y del instalador gráfico para que cualquier usuario pueda instalar ReactOS en C: (FAT32) y usar D: (Btrfs) para juegos modernos >4 GiB sin comandos manuales ni edición de registro.',
+    highlights: [
+      'Instalador GUI (drivepage.c) reparado para crear y formatear varias particiones con formatos distintos (C: FAT32 + D: Btrfs) en una sola pasada con feedback visual claro',
+      'btrfs.sys activado con Start = 0 (BOOT_START) por defecto para auto-montar particiones Btrfs secundarias desde el primer arranque',
+      'Detección runtime CPUID de SSE4.2 para CRC32C por hardware en btrfs.sys y activación de lie_about_fs_type() reportando "NTFS" a apps/juegos Win32 normales (y "Btrfs" a OS/Explorer/setup)',
+      'Guarda IopIsValidPhysicalDeviceObject en FsRtlNotifyVolumeEvent eliminando el BugCheck 0xCA (INVALID_PDO) al crear o formatear volúmenes nuevos'
+    ],
+    evidence: 'Compilado en Release bootcd.iso (SMP 4 smoke PASS en 23.0 s) y verificado montando partición D: Btrfs junto a C: FAT32 en hardware físico.'
+  },
+  {
+    id: 'steam-2026-gui-gt710',
+    date: '2026-12-05',
+    displayDate: '5 Dic 2026',
+    phase: 'Hito Aplicaciones Modernas — Steam 2026 GUI',
+    title: 'HITO MAYOR: Cliente Steam 2026 GUI funcionando completo en hardware real GT 710 (25–60 FPS)',
+    category: 'apps',
+    status: 'beta',
+    impact: 'hito-mayor',
+    commits: ['defdd9a9626', '96f4a89db9e', '3392c5830d6', '9ceb7185f80', '10e098bc4b5', '2d8bbc9bd12', '892613f8f10'],
+    modules: ['drivers/network/afd/', 'dll/win32/msafd/', 'dll/win32/uxtheme/', 'dll/directx/wine/wined3d/', 'ntoskrnl/mm/'],
+    summary: 'El cliente de escritorio oficial de Steam 2026 (sin parches) ya permite iniciar sesión, chatear con amigos, navegar la tienda/noticias y explorar toda la biblioteca de juegos de forma fluida en PC físico.',
+    highlights: [
+      'afd.sys fragmenta correctamente envíos stream >8 KB (AfdConnectedSocketWriteData) y msafd.dll implementa WSPDisconnectEx sobre IOCTL_AFD_DISCONNECT',
+      'uxtheme.dll implementa los ordinales Dark Mode de Windows 10 (104 y 132–139); WineD3D/DXGI/D3D11 suman SwapChain2/3, formatos B8G8R8A8_SRGB/R8G8B8A8, versión WDDM 31.0.x.x y fallback GDI de swapchain',
+      'ntoskrnl/mm atiende consultas y fallos sobre VadDevicePhysicalMemory en O(1) y permite la red de seguridad MmDeleteProcessAddressSpace en regiones críticas',
+      'Limpieza de trazas seriales en rutas calientes bajo UserEnterExclusive (windc.c, region.c, glsl_shader.c) mejorando la fluidez de la UI'
+    ],
+    evidence: 'Validado en PC físico H81 + NVIDIA GT 710 WDDM: login, chat de amigos, tienda, noticias y biblioteca operativa a 25–60 FPS.'
+  },
+  {
+    id: 'wddm-reschange-100-usb-power',
+    date: '2026-12-04',
+    displayDate: '3–5 Dic 2026',
+    phase: 'Estabilización WDDM, Cursor Hardware, USB & Apagado ACPI',
+    title: 'Cambio de resolución en vivo 100% cerrado en GT 710, cursor hardware WDDM, hot-plug USB y apagado PnP bottom-up',
+    category: 'gpu',
+    status: 'beta',
+    impact: 'hito-mayor',
+    commits: ['2815f859d76', '91133a20e56', 'ad1bfb68964', '8dfa52a7dcf', 'd69133d0ec5', 'e56cf096e12', '95076562225', 'eaffc34d91c', '180e971338b', '0b680d992b7'],
+    modules: ['drivers/wddm/dxgkrnl/', 'win32ss/gdi/eng/cdddisp.c', 'ntoskrnl/po/power.c', 'drivers/usb/', 'boot/bootdata/'],
+    summary: 'Bloque integral de calidad para uso diario: cambio de resolución dinámico cerrado al 100% en GT 710, cursor hardware, drivers NVIDIA instalados automáticamente en disco, hot-plug USB sin bloqueos y apagado PnP en orden correcto.',
+    highlights: [
+      'Cambio de resolución en vivo 100% verificado en GT 710: orden global g_DxgkrnlMiniportLock -> SubmissionMutex, drenaje de fences al destruir primaria, rollback real LastGood, seguridad de cursor a >DISPATCH_LEVEL y ciclo de vida por PDEV en cdddisp',
+      'Reciclaje/coalescing de rangos VRAM/apertura, respaldo MDL en apertura/Lock, cursor por hardware WDDM (DxgkDdiSetPointerShape/Position), recorte pSrcSubRects e inclusión de nvlddmkm.sys/nvoglv32.dll en reactos.cab',
+      'Apagado ACPI bottom-up (hijos antes que padres en ntoskrnl/po/power.c) corrigiendo el assert entre RTKVHDA.sys y HDAudBus.sys',
+      'Hot-plug USB 2.0 seguro (DNF_DEVICE_GONE a hijos, corrección de deadlock USB/EHCI STALL y broadcast síncrono en Explorer) + fixes SMP en KeQueryBasePriorityThread/KeUnstackDetachProcess'
+    ],
+    evidence: 'Cambio de resolución confirmado al 100% en GT 710 real; SMP 4 smoke PASS; apagado PnP y hot-plug USB validados.'
+  },
+  {
     id: 'dwm-persistent-scene',
     date: '2026-12-03',
     displayDate: '2–3 Dic 2026',

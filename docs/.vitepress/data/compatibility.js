@@ -36,13 +36,13 @@ export const compatibility = [
     notes: 'Autoactualización real (43.5 MB), TLS 1.2 + WebSocket contra servidores Valve, login anónimo y descarga íntegra de depot de juego (67.8 MB, App 1007).'
   },
   {
-    name: 'Steam x32 (Cliente GUI)',
-    version: 'Build 1769731672',
+    name: 'Steam 2026 (Cliente GUI x32)',
+    version: '2026 (Actual)',
     category: 'Plataforma Gaming',
-    status: 'alpha',
+    status: 'beta',
     kernel: 'NT 6.x',
-    fps: 'N/A',
-    notes: 'Instala, levanta transporte local WebUI y conecta WebSocket (127.0.0.1) tras emulación IPv6 loopback y fix de AfdSuperAccept; muestra UI nativa. Pendiente CHECK de CEF en steamwebhelper.exe (libcef.dll+0x4C36732).'
+    fps: '25–60 FPS (GT 710)',
+    notes: 'Operativo de extremo a extremo en GT 710 real: inicio de sesión, chat de amigos, tienda/portada, noticias y biblioteca completa sin parches en el binario (AFD >8 KB, WSPDisconnectEx, uxtheme Dark Mode, VadDevicePhysicalMemory y WineD3D GDI fallback). Compatible con particiones Btrfs (D:) para juegos >4 GiB.'
   },
   {
     name: 'VLC Media Player',
@@ -100,12 +100,12 @@ export const compatibility = [
   },
   {
     name: 'Suite de Regresión NT6 (dxgkrnl / ksecdd / IOCP)',
-    version: 'HEAD b1b3bc02e2f',
+    version: 'HEAD ec4dc1cf25d',
     category: 'Pruebas Kernel',
     status: 'stable',
     kernel: 'Dual',
     fps: 'N/A',
-    notes: 'WDDM dxgkrnl 271/271 (0 fallos), KsecBCrypt 104/104, GetQueuedCompletionStatusEx 74/74, Nt6AudioFfmpeg 14/14, Nt6AudioWave 8/8, Nt6AppV6 12/12.'
+    notes: 'SMP 4 smoke PASS (23.0 s), WDDM dxgkrnl 271/271 (0 fallos), KsecBCrypt 104/104, GetQueuedCompletionStatusEx 74/74, Nt6AudioFfmpeg 14/14, Nt6AudioWave 8/8, Nt6AppV6 12/12.'
   },
   {
     name: 'GTA San Andreas',

@@ -1,12 +1,13 @@
 # Arquitectura GPU: XDDM vs WDDM y Miniport NVIDIA 365.19
 
-<StatusBadge status="beta" /> **Avance estimado: 72%** · **Escritorio 100% presentado por GPU (fin del modo híbrido CPU/PRAMIN)** + **programas 3D abriendo y presentando por OpenGL hardware** en **NVIDIA GeForce GT 710** física
+<StatusBadge status="beta" /> **Avance estimado: 80%** · **Escritorio 100% por GPU**, **cambio de resolución en vivo cerrado al 100%**, **cursor por hardware WDDM** y **OpenGL 3D real** en **NVIDIA GeForce GT 710** física
 
 <div class="callout good">
 
-**Doble hito alcanzado (1–2 dic 2026):**
-1. **Presentación del escritorio totalmente por GPU (ya no híbrida):** se eliminó la copia CPU/PRAMIN del camino activo; el escritorio completo se presenta a través del motor Blit de `nvlddmkm.sys` (`SHADOWSURFACE` → primaria VRAM) con 0 retornos a PRAMIN.
-2. **Programas 3D abriendo y presentando por OpenGL hardware:** las aplicaciones 3D ya ejecutan sobre el ICD propietario `nvoglv32.dll` y presentan directamente en la GT 710 física con recorte GDI/OpenGL, movimiento, redimensionado y pantalla completa.
+**Hitos validados en hardware real (1–5 dic 2026):**
+1. **Presentación del escritorio totalmente por GPU (fin del modo híbrido):** el escritorio completo se presenta a través del motor Blit de `nvlddmkm.sys` (`SHADOWSURFACE` → primaria VRAM) con 0 copias CPU/PRAMIN.
+2. **Cambio de resolución dinámico en vivo cerrado al 100% (`2815f859d76`):** enumeración de modos reales del monitor, orden global de locks sin deadlock, drenaje de fences al destruir primaria, rollback real `LastGood`, cursor seguro a `>DISPATCH_LEVEL` y ciclo de vida por PDEV en `cdddisp.c`.
+3. **Cursor por hardware WDDM + Recorte `pSrcSubRects` + Reciclaje VRAM (`180e971338b`, `6d956e892de`, `8dfa52a7dcf`):** cursor visible sobre ventanas 3D, reciclaje/coalescing de rangos VRAM/apertura, apertura/Lock respaldados por MDL e instalación automática de drivers NVIDIA vía `reactos.cab`.
 
 </div>
 
@@ -62,12 +63,16 @@ Aplicación OpenGL (GPU Caps Viewer / NvStereo)       Escritorio GDI (explorer /
 4. **Modos Dinámicos y Baseline de Hotplug (`e8ea21dff7c`, `cbed1aab8b8`, `20bd643a671` — 2 dic 2026):**
    - `DxgkIntWvChooseInitialMode` consulta `DxgkDdiRecommendMonitorModes` (dejando 1024×768 solo como fallback).
    - `CddHotplugThread` adjunta la sesión del proceso dueño de la superficie (`KeAttachProcess`) antes de `PDEVOBJ_bSwitchMode`, `LDEVOBJ_bUnloadImage` acepta LDEVs internos de CDD y la generación 1 establece el baseline sin recrear el PDEV inicial (validado en GT 710: `20261202_184902`).
-5. **Regresión automatizada WDDM:** **271 / 271 pruebas pasando (0 fallos)** en las 12 suites de `dxgkrnl_apitest`.
+5. **Cambio de Resolución en Vivo 100% Cerrado, Cursor Hardware y Reciclaje de VRAM (`180e971338b`, `6d956e892de`, `95076562225`, `8dfa52a7dcf`, `ad1bfb68964`, `2815f859d76` — 3–5 dic 2026):**
+   - **Cambio de resolución en vivo confirmado al 100% en GT 710 física:** orden global `g_DxgkrnlMiniportLock -> SubmissionMutex` (sin deadlock AB/BA), seguridad del cursor por encima de `DISPATCH_LEVEL` + pre-inicialización en `PASSIVE_LEVEL`, drenaje de fences en `WvDestroyPrimary` bajo `MiniportLock`, rollback real al último modo bueno (`LastGood`), propagación de `NTSTATUS` en `WvFillPrimary`, preservación de ownership en fallo y ciclo de vida por PDEV en `cdddisp.c`.
+   - **Cursor por hardware WDDM y recorte:** `DxgkDdiSetPointerShape` / `DxgkDdiSetPointerPosition` visible encima de apps 3D, recorte exacto `pSrcSubRects` e invalidación limpia al ocultar/minimizar/cerrar ventanas 3D.
+   - **Gestión de memoria GPU y empaquetado:** asignadores de rangos VRAM/apertura con reciclaje y coalescing + respaldo MDL en apertura/Lock, y empaquetado directo de `nvlddmkm.sys` + `nvoglv32.dll` en `reactos.cab` (`0b680d992b7`) para instalación automática en disco.
+6. **Regresión automatizada WDDM:** **271 / 271 pruebas pasando (0 fallos)** en las 12 suites de `dxgkrnl_apitest` + SMP 4 `smoke.py` PASS (23.0 s).
 
 ---
 
 ## Pendientes Activos en WDDM (P5 / Fase C)
 
 - **Errores residuales NVIDIA (P5):** 4 `DxgkDdiRender -> 0xc00000e8` en `ST_VA_UPDATE` (`specialRenderCommand.type=3`), trazas MMU/PGRAPH restantes y el crash de cierre `0x9c0` en `nvoglv32+0xa0820c`.
-- **Hotplug físico completo:** ejecutar prueba física VGA ↔ HDMI ↔ VGA y añadir rollback transaccional si `CommitVidPn` falla.
-- **Asignadores y cursor:** reemplazar asignadores lineales de VRAM/apertura por gestión de rangos libres, implementar cursor por hardware (para que sea visible sobre áreas OpenGL) y añadir sincronización VSync / watchdog periódico de TDR.
+- **Hotplug físico completo:** ejecutar prueba física de reconexión en caliente VGA ↔ HDMI ↔ VGA (el rollback transaccional `LastGood` y el ciclo de vida PDEV ya están implementados).
+- **Sincronización avanzada (G8):** añadir sincronización VSync, cola de flips y watchdog periódico de TDR.

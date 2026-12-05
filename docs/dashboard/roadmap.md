@@ -13,9 +13,9 @@ El desarrollo en `feat/nt6-integration` sigue un modelo estricto guiado por **pu
 | **G3** | Superficies compartidas reales por `HWND` | <StatusBadge status="stable" label="Cerrada · 2 dic" /> | **100%** | `DwmpDxGet/UpdateWindowSharedSurface` con secciones reales por ventana, concurrencia, resize, doble cierre y muerte anormal (`dwmsharetest PASS` en GT 710). |
 | **G4** | DWM experimental con fallback A/B | <StatusBadge status="stable" label="Cerrada · 2 dic" /> | **100%** | `OFF` predeterminado, `dwmtest --on`, transiciones `OFF→ON→OFF` y `ON→fallo inducido→OFF` validadas en GT 710 manteniendo Blit directo NVIDIA. |
 | **G5** | Cierre de errores residuales del driver NVIDIA | <StatusBadge status="wip" /> | **45%** | `0xc0000008` cerrado (caché primary por dispositivo) y drenaje de fences aplicado; faltan `0x9c0`, `ST_VA_UPDATE` `0xc00000e8` y disposición final de MMU/PGRAPH. |
-| **G6** | Validación completa de apps (3D, Chrome, Steam) | <StatusBadge status="alpha" /> | **50%** | Chrome 158 y SteamCMD ya son usables; GPU Caps y NvStereo renderizan en GT 710; faltan 30 s sin fugas, Steam CEF y juegos Direct3D sobre WDDM. |
+| **G6** | Validación completa de apps (3D, Chrome, Steam) | <StatusBadge status="beta" /> | **78%** | Chrome 158, SteamCMD y **Steam 2026 GUI** (login, chat, tienda, noticias y biblioteca a 25–60 FPS) funcionan en GT 710 real; GPU Caps y NvStereo renderizan; faltan pruebas de juegos comerciales en Btrfs y 30 s sin fugas. |
 | **G7** | Composición DWM 100% GPU (sin staging CPU en el compositor) | <StatusBadge status="planned" /> | **15%** | El camino directo del escritorio ya es **100% por GPU sin modo híbrido PRAMIN**; G7 aplica al compositor DWM experimental para retirar su staging CPU (sin flip). |
-| **G8** | Flip opcional independiente + VSync + DWM global | <StatusBadge status="planned" /> | **5%** | Cola de presents, fences de scanout, VSync, cursor hardware, rollback de hotplug y activación global reversible. |
+| **G8** | Flip opcional independiente + VSync + DWM global | <StatusBadge status="planned" /> | **15%** | Cursor por hardware y rollback de cambio de resolución ya cerrados; pendientes cola de presents, fences de scanout, VSync y activación global reversible. |
 
 ---
 
@@ -25,7 +25,7 @@ El desarrollo en `feat/nt6-integration` sigue un modelo estricto guiado por **pu
 |---|---|---|---|
 | **Fase A** | Sombra GDI (`D3DKMDT_STANDARDALLOCATION_SHADOWSURFACE`) presentada por Blit GPU NVIDIA + recorte alrededor de OpenGL | <StatusBadge status="beta" label="Validada · 2 dic" /> | `SHADOW NVIDIA OK` en GT 710 (`372 Present -> 0x0`, 0 copias PRAMIN), retirada de 555 líneas de experimentos y recorte `DxgkIntWvGetShadowClipRects`. |
 | **Fase B** | Selección dinámica del modo real del monitor (`DxgkDdiRecommendMonitorModes`) eliminando 1024×768 fijo | <StatusBadge status="beta" label="Implementada" /> | `e8ea21dff7c`: primaria, sombra y lista de modos coherentes; 1024×768 solo como fallback. |
-| **Fase C** | Hotplug (`DxgkCbIndicateChildStatus`, `CddHotplugThread`, `PDEVOBJ_bSwitchMode`), rollback y asignadores de rangos libres | <StatusBadge status="wip" /> | Baseline estable validado en GT 710 (`20bd643a671`); pendiente prueba física VGA↔HDMI, rollback de `CommitVidPn` y reemplazo de asignadores lineales. |
+| **Fase C** | Cambio de resolución en vivo, cursor hardware, rollback `LastGood`, reciclaje VRAM y hotplug VGA↔HDMI | <StatusBadge status="beta" label="Resolución 100% · 5 dic" /> | Cambio de resolución en vivo cerrado al 100% en GT 710 (`2815f859d76`), cursor hardware (`180e971338b`) y reciclaje/coalescing de VRAM (`8dfa52a7dcf`) listos; pendiente prueba física de reconexión VGA↔HDMI en caliente. |
 
 ---
 
@@ -44,14 +44,15 @@ El desarrollo en `feat/nt6-integration` sigue un modelo estricto guiado por **pu
 
 ---
 
-### Versión `1.0.0-beta` — Estabilización P5/G5, Escena DWM, Hotplug Físico y Steam GUI
-<StatusBadge status="wip" label="En Progreso · 55%" />
+### Versión `1.0.0-beta` — Steam 2026 GUI, Cambio de Resolución 100%, Btrfs para Usuarios y Estabilización P5/G5
+<StatusBadge status="wip" label="En Progreso · 82%" />
 
-- [ ] Validar visualmente la escena persistente DWM con arbitraje de scanout (`dwm-scene4.iso`, HEAD `b1b3bc02e2f`).
-- [ ] Cerrar crash de teardown `nvoglv32+0xa0820c` (`0x9c0`) y `DxgkDdiRender -> 0xc00000e8` (`ST_VA_UPDATE`) para superar G5.
-- [ ] Validar hotplug físico VGA↔HDMI con rollback de `CommitVidPn` y añadir cursor por hardware sobre ventanas OpenGL.
-- [ ] Extraer minidump y resolver el CHECK de Chromium 126 en `steamwebhelper.exe` (`libcef.dll+0x4C36732`) para Steam x32 GUI completo.
-- [ ] Confirmar `rtlh86.sys` (NDIS 6 Realtek) en placa real y cerrar apagado/reinicio ACPI limpio (`PoStartNextPowerIrp`).
+- [x] Cliente **Steam 2026 GUI** completo en hardware real GT 710 (login, chat, tienda, noticias y biblioteca a 25–60 FPS).
+- [x] **Cambio de resolución dinámico en vivo cerrado al 100%** + cursor por hardware WDDM + reciclaje de rangos VRAM/apertura + empaquetado de drivers NVIDIA en `reactos.cab`.
+- [x] **Btrfs listo para usuarios finales** (`BOOT_START`, SSE4.2 CRC32C, reporte `"NTFS"` a apps Win32, fin del `BugCheck 0xCA`) + **instalador GUI multi-partición** (`C:` FAT32 + `D:` Btrfs).
+- [x] **Apagado PnP *bottom-up*** (`ntoskrnl/po/power.c`, sin assert `RTKVHDA`/`HDAudBus`) y **hot-plug USB 2.0** sin deadlocks ni asserts.
+- [ ] Validar juegos comerciales de Steam (>4 GiB en partición `D:` Btrfs) sobre GT 710 WDDM y cerrar teardown `0x9c0` / `ST_VA_UPDATE` `0xc00000e8` (P5/G5).
+- [ ] Validar visualmente la escena DWM NT 6.1 reducida (`ad5f6489e46`) y la reconexión física VGA↔HDMI en caliente.
 
 ---
 

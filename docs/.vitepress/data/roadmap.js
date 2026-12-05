@@ -4,9 +4,9 @@ export const dwmGates = [
   { gate: 'G3', title: 'Superficies compartidas reales por HWND', status: 'stable', progress: 100, summary: 'CERRADA (2 dic 2026): DwmpDxGet/UpdateWindowSharedSurface con secciones reales, concurrencia, resize y muerte anormal (dwmsharetest PASS).' },
   { gate: 'G4', title: 'DWM experimental con fallback A/B', status: 'stable', progress: 100, summary: 'CERRADA (2 dic 2026): OFF por defecto, dwmtest --on y transiciones OFF→ON→OFF y ON→fallo→OFF validadas en GT 710.' },
   { gate: 'G5', title: 'Cierre de fallos residuales del driver NVIDIA', status: 'wip', progress: 45, summary: '0xc0000008 resuelto por caché primary por dispositivo; drenaje de fences aplicado; restan 0x9c0, ST_VA_UPDATE 0xc00000e8 y MMU/PGRAPH.' },
-  { gate: 'G6', title: 'Validación completa de aplicaciones (3D, Chrome, Steam)', status: 'alpha', progress: 50, summary: 'Chrome 158 usable y SteamCMD usable; GPU Caps y NvStereo renderizan en GT 710; faltan 30 s sin fugas, Steam CEF y juegos D3D sobre WDDM.' },
+  { gate: 'G6', title: 'Validación completa de aplicaciones (3D, Chrome, Steam)', status: 'beta', progress: 78, summary: 'Chrome 158, SteamCMD y Steam 2026 GUI (login, chat, tienda, biblioteca a 25–60 FPS) ya funcionan en GT 710 real; GPU Caps y NvStereo renderizan; faltan pruebas de juegos comerciales en Btrfs y 30 s sin fugas.' },
   { gate: 'G7', title: 'Composición DWM 100% GPU (sin staging CPU en el compositor)', status: 'planned', progress: 15, summary: 'La presentación del escritorio directo ya es 100% por GPU (fin del modo híbrido PRAMIN); G7 retira el staging CPU del compositor DWM experimental (sin flip).' },
-  { gate: 'G8', title: 'Flip opcional independiente + VSync + activación global', status: 'planned', progress: 5, summary: 'Cola de presents, fences de scanout, VSync, cursor por hardware, rollback de hotplug y activación global reversible de DWM.' }
+  { gate: 'G8', title: 'Flip opcional independiente + VSync + activación global', status: 'planned', progress: 15, summary: 'Cursor por hardware y rollback de cambio de resolución ya cerrados; pendientes cola de presents, fences de scanout, VSync y activación global reversible de DWM.' }
 ]
 
 export const roadmap = [
@@ -27,15 +27,16 @@ export const roadmap = [
   },
   {
     version: '1.0.0-beta',
-    title: 'Estabilización P5/G5, Escena DWM Persistente, Hotplug Real y Steam GUI',
+    title: 'Steam 2026 GUI, Cambio de Resolución 100%, Btrfs para Usuarios y Estabilización P5/G5',
     status: 'wip',
-    progress: 55,
+    progress: 82,
     items: [
-      { text: 'Validar visualmente escena DWM persistente con arbitraje de scanout (dwm-scene4.iso, HEAD b1b3bc02e2f)', done: false },
-      { text: 'Cerrar crash de teardown nvoglv32+0xa0820c (0x9c0) y ST_VA_UPDATE 0xc00000e8 (P5/G5)', done: false },
-      { text: 'Validar hotplug físico VGA↔HDMI con rollback de CommitVidPn y cursor por hardware', done: false },
-      { text: 'Resolver CHECK de Chromium 126 en steamwebhelper.exe (Steam x32 GUI completo)', done: false },
-      { text: 'Completar verificación real de rtlh86.sys (Realtek NDIS 6) y apagado limpio PoStartNextPowerIrp', done: false }
+      { text: 'Cliente Steam 2026 GUI completo (login, chat, tienda, noticias y biblioteca a 25–60 FPS) en GT 710 real', done: true },
+      { text: 'Cambio dinámico de resolución WDDM cerrado al 100% + cursor por hardware + reciclaje de VRAM/apertura', done: true },
+      { text: 'Btrfs listo para usuarios finales (BOOT_START, SSE4.2, reporte NTFS, fin BugCheck 0xCA) + instalador GUI multi-partición', done: true },
+      { text: 'Apagado PnP bottom-up (RTKVHDA/HDAudBus) y hot-plug USB 2.0 sin deadlocks ni asserts', done: true },
+      { text: 'Validar juegos Steam >4 GiB en Btrfs (D:) sobre GT 710 WDDM y cerrar teardown 0x9c0 / ST_VA_UPDATE (P5/G5)', done: false },
+      { text: 'Validar visualmente escena DWM NT 6.1 reducida y hotplug físico VGA↔HDMI en caliente', done: false }
     ]
   },
   {

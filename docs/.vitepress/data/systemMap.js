@@ -16,11 +16,11 @@ export const systemMapLayers = [
       },
       {
         id: 'steam',
-        name: 'SteamCMD / Steam x32',
-        status: 'alpha',
-        progress: 68,
+        name: 'Steam 2026 GUI & SteamCMD',
+        status: 'beta',
+        progress: 85,
         kernel: 'NT 6.x',
-        summary: 'SteamCMD descarga depots reales (67.8 MB); GUI conecta WebUI (pendiente CEF CHECK).',
+        summary: 'Cliente GUI operativo en GT 710 (login, chat, tienda, biblioteca a 25–60 FPS) + Btrfs >4 GiB.',
         link: '/usermode/chrome-steam'
       },
       {
@@ -94,11 +94,11 @@ export const systemMapLayers = [
       },
       {
         id: 'directx-vulkan',
-        name: 'DirectX (WineD3D) / Vulkan ICD',
-        status: 'alpha',
-        progress: 42,
+        name: 'DXGI / D3D11 / WineD3D / Vulkan',
+        status: 'beta',
+        progress: 58,
         kernel: 'NT 6.x',
-        summary: 'WineD3D sin popup modal, 61/77 D3DKMT*, esqueleto Vulkan ICD; falta nvd3dum.dll en WDDM.',
+        summary: 'SwapChain2/3, B8G8R8A8_SRGB, GDI fallback, versión WDDM 31.0.x.x y esqueleto Vulkan ICD.',
         link: '/gaming/directx-core'
       },
       {
@@ -169,11 +169,11 @@ export const systemMapLayers = [
     modules: [
       {
         id: 'ntoskrnl',
-        name: 'ntoskrnl / ntkrnlmp (Mm, Ps, Io, Se, KSE)',
+        name: 'ntoskrnl / ntkrnlmp (Mm, Ps, Io, Po, FsRtl)',
         status: 'beta',
-        progress: 85,
+        progress: 88,
         kernel: 'Dual',
-        summary: 'PAT WC, temporizadores 1 ms, tokens/Jobs Vista+, KSE versionlie y fixes SMP (0x139/ABA).',
+        summary: 'Apagado PnP bottom-up, VadDevicePhysicalMemory, guarda BugCheck 0xCA, PAT WC y SMP fixes.',
         link: '/kernel/vision-general'
       },
       {
@@ -213,9 +213,9 @@ export const systemMapLayers = [
         id: 'dxgkrnl-nvidia',
         name: 'dxgkrnl.sys + nvlddmkm.sys 365.19',
         status: 'beta',
-        progress: 72,
+        progress: 80,
         kernel: 'NT 6.x',
-        summary: 'WDDM 1.3 en GT 710: SHADOWSURFACE GPU Blit, OpenGL Present real, modos dinámicos y 271/271 tests.',
+        summary: 'WDDM 1.3 en GT 710: resolución en vivo 100%, cursor HW, coalescing VRAM, SHADOWSURFACE Blit.',
         link: '/gaming/arquitectura-gpu-xddm-wddm'
       },
       {
@@ -229,29 +229,29 @@ export const systemMapLayers = [
       },
       {
         id: 'ndis6-tcpip',
-        name: 'NDIS 6.0 + tcpip + afd + rtlh86',
+        name: 'NDIS 6.0 + tcpip + afd + msafd',
         status: 'usable',
-        progress: 78,
+        progress: 82,
         kernel: 'Dual',
-        summary: '35 exports NDIS 6 + puente NDIS 5, e1000n6 DHCP/ping, IPv6 loopback y AfdSuperAccept.',
+        summary: 'NDIS 6.0 (35 exports), envíos stream AFD >8 KB, WSPDisconnectEx, IPv6 loopback y AfdSuperAccept.',
         link: '/drivers/red-tcpip'
       },
       {
         id: 'storage-fs',
-        name: 'AHCI 64-bit / NVMe / FAT32 / Btrfs / NTFS',
+        name: 'AHCI 64-bit / NVMe / FAT32 / Btrfs (>4 GiB)',
         status: 'usable',
-        progress: 78,
+        progress: 84,
         kernel: 'Dual',
-        summary: 'Almacenamiento SATA AHCI y NVMe funcionales; Btrfs disponible para juegos >4 GiB.',
-        link: '/drivers/almacenamiento'
+        summary: 'Btrfs RW con BOOT_START, CRC32C SSE4.2, reporte NTFS a apps y setup GUI multi-partición.',
+        link: '/drivers/sistemas-archivos'
       },
       {
         id: 'usb-stack',
-        name: 'USB Stack (UHCI / OHCI / EHCI)',
-        status: 'alpha',
-        progress: 60,
+        name: 'USB Stack (UHCI / OHCI / EHCI Hot-Plug)',
+        status: 'beta',
+        progress: 72,
         kernel: 'Dual',
-        summary: 'USB 1.1 y 2.0 funcionales; xHCI (USB 3.0) planificado para v1.2.0.',
+        summary: 'USB 1.1/2.0 con hot-plug corregido (sin deadlock ni STALL EHCI); xHCI (USB 3.0) para v1.2.0.',
         link: '/drivers/pila-usb'
       },
       {

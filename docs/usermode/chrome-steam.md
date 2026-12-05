@@ -23,23 +23,37 @@ Uno de los mayores saltos de **ReactOS Gaming 1.0.0** es la capacidad de instala
 
 ---
 
-## Steam: `steamcmd.exe` y Cliente Steam x32 GUI
+## Steam 2026: Cliente de Escritorio GUI y `steamcmd.exe`
 
-### 1. SteamCMD (CLI) — <StatusBadge status="usable" /> (**~90%**)
-Verificado completamente en `docs/nt6/ETAPA8-STEAM.md` (`f5d53e7ccbb`, 21 nov 2026):
+### 1. Steam 2026 (Cliente de Escritorio GUI x32) — <StatusBadge status="beta" /> (**~85%**)
+
+<div class="callout good">
+
+**Hito mayor verificado en hardware real (5 dic 2026 · NVIDIA GeForce GT 710 WDDM):**
+El cliente oficial de escritorio **Steam 2026** ya funciona de extremo a extremo sin parches en sus binarios: **inicio de sesión, lista y chat de amigos, tienda/portada, noticias y biblioteca completa de juegos** a **25–60 FPS**.
+
+</div>
+
+#### Qué funciona hoy (Verificado en PC físico)
+- **Flujo completo del cliente oficial:** instalación, autoactualización, inicio de sesión, navegación por la tienda, noticias, lista/chat de amigos y visualización de toda la biblioteca de juegos.
+- **Correcciones clave que desbloquearon CEF y la UI moderna (3–5 dic 2026):**
+  - **Red AFD / Winsock (`defdd9a9626`, `96f4a89db9e`):** fragmentación de envíos stream superiores a 8 KB en `afd.sys` (`AfdConnectedSocketWriteData`) e implementación de `WSPDisconnectEx` sobre `IOCTL_AFD_DISCONNECT` en `msafd.dll`, sumado al loopback IPv6 (`::1 ↔ 127.0.0.1`), `SIO_KEEPALIVE_VALS` y `AfdSuperAccept` ya operativos.
+  - **Tema oscuro moderno Win10 (`defdd9a9626`):** exportación e implementación de los ordinales Dark Mode de Windows 10 en `uxtheme.dll` (**104** y **132–139**).
+  - **DXGI / D3D11 / WineD3D (`892613f8f10`, `2d8bbc9bd12`, `10e098bc4b5`, `defdd9a9626`):** `SwapChain2/3`, `CheckFormatSupport`, `FeatureSupport`, formatos `B8G8R8A8_SRGB`/`R8G8B8A8`, reporte de versión de driver WDDM moderna (`31.0.x.x`) para evitar la blocklist GPU de Chromium/ANGLE y fallback de presentación GDI para swapchains.
+  - **Gestor de memoria del kernel (`96f4a89db9e`, `3392c5830d6`):** atención O(1) a consultas y fallos sobre `VadDevicePhysicalMemory` y red de seguridad `MmDeleteProcessAddressSpace` segura dentro de regiones críticas.
+  - **Fluidez de UI (`9ceb7185f80`):** retirada de spam de logs seriales en rutas calientes dentro de `UserEnterExclusive` (`windc.c`, `region.c`, `glsl_shader.c`).
+- **Bibliotecas de juegos >4 GiB en Btrfs (`95517967475`, `8b6c0762ea3`, `ec4dc1cf25d`):** gracias a que el instalador GUI permite crear `C:` en FAT32 + `D:` en Btrfs, a que `btrfs.sys` arranca de serie (`BOOT_START`) con CRC32C por hardware SSE4.2 y a que reporta `"NTFS"` a aplicaciones Win32 normales, Steam puede añadir bibliotecas en `D:\` para descargar juegos modernos que superan el límite de 4 GiB de FAT32 sin configuración manual.
+
+#### Siguiente paso en Steam 2026
+- Validar descargas de gran tamaño y ejecución de títulos comerciales (por ejemplo *Left 4 Dead 2* / motor Source / Direct3D 9) instalados en partición `D:` Btrfs sobre la GT 710 WDDM.
+
+### 2. SteamCMD (CLI) — <StatusBadge status="usable" /> (**~90%**)
+Verificado completamente (`f5d53e7ccbb`, 21 nov 2026):
 - Valida TLS 1.2 contra los 5 endpoints de Valve.
 - Se autoactualiza descargando e instalando **43.5 MB** sin errores.
 - Se conecta por WebSocket a los Content Managers de Valve gracias a `GetQueuedCompletionStatusEx` (**74/74 pruebas**) y al fix de `RtlTryAcquireSRWLockShared`.
 - Inicia sesión anónima y **descarga y verifica íntegramente un depot real de 67.8 MB (App 1007)**.
 - Permite descargar bibliotecas de juegos en particiones Btrfs (superando el límite de 4 GiB de FAT32).
-
-### 2. Steam x32 (Cliente de Escritorio GUI) — <StatusBadge status="alpha" /> (**~50%**)
-Hitos logrados el 28–29 nov 2026 (`65c91f36e9f`, `25348a64d42`, `e8efc65603f`):
-- **Auditoría de dependencias limpia:** 0 DLLs faltantes y 0 símbolos estáticos faltantes en los 19 binarios principales de Steam x32 y CEF.
-- **Emulación IPv6 loopback (`AF_INET6`):** se añadió entrada `AF_INET6` al catálogo de Winsock mapeando `::1` ↔ `127.0.0.1` (eliminando `WSAEAFNOSUPPORT 10047`).
-- **`SIO_KEEPALIVE_VALS` y `AfdSuperAccept`:** se corrigió la máscara de acceso en `AfdSuperAccept` (`FILE_READ_DATA | FILE_WRITE_DATA` en lugar de `FILE_ALL_ACCESS`, eliminando `WSAEACCES 10013`) y el filtrado MIB en `iphlpapi`.
-- **Resultado verificado:** el transporte local `WebUITransport` inicializa y acepta conexiones WebSocket (`WebUITransport: Connection from: 127.0.0.1:49159`) y `steam.exe` permanece vivo mostrando su interfaz nativa (con `-noassert` y `STEAM_ENABLE_SHADER_CACHE_MANAGEMENT=0`).
-- **Bloqueo activo en curso:** el proceso embebido `steamwebhelper.exe` (CEF Chromium 126) dispara un `CHECK` (`STATUS_BREAKPOINT` en `libcef.dll+0x4C36732`). Próximo paso: extraer la pila exacta desde el minidump `.dmp` de crashpad y validar el backend de renderizado CEF.
 
 ---
 

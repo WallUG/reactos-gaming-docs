@@ -1,10 +1,17 @@
 # ReactOS Gaming — Portal Oficial de Documentación
 
-> Repositorio de documentación pública (VitePress) de **ReactOS Gaming 1.0.0** (`NT 6.0.6002 SP2` · rama `feat/nt6-integration`).
+> Repositorio de documentación pública (VitePress) de **ReactOS Gaming 1.0.0** (`NT 6.0.6002 SP2` · rama `feat/nt6-integration` · `HEAD ec4dc1cf25d`, 5 dic 2026).
 >
 > - **Sitio publicado:** [wallug.github.io/reactos-gaming-docs](https://wallug.github.io/reactos-gaming-docs/)
 > - **Repositorio principal del sistema:** [github.com/WallUG/reactos-gaming](https://github.com/WallUG/reactos-gaming)
 > - **Guía de compilación de inicio a fin:** [docs/dev/construir-inicio-a-fin.md](docs/dev/construir-inicio-a-fin.md)
+
+### Hitos recientes listos para usuario final (Dic 2026)
+
+- **Steam 2026 (Cliente GUI x32):** operativo de extremo a extremo en hardware real NVIDIA GT 710 WDDM (login, chat de amigos, tienda, noticias y biblioteca completa a 25–60 FPS sin parches en el binario).
+- **WDDM NVIDIA 365.19:** cambio de resolución dinámico en vivo cerrado al 100%, cursor por hardware visible sobre apps 3D, reciclaje de VRAM/apertura e instalación automática de `nvlddmkm.sys` + `nvoglv32.dll` desde `reactos.cab`.
+- **Btrfs listo de serie + Instalador GUI multi-partición:** `btrfs.sys` con `BOOT_START`, aceleración CRC32C por hardware SSE4.2, reporte automático `"NTFS"` a juegos/apps Win32, eliminación del `BugCheck 0xCA` y formateo mixto (`C:` FAT32 + `D:` Btrfs para juegos >4 GiB) directo en el instalador gráfico.
+- **Usabilidad diaria:** hot-plug USB 2.0 sin bloqueos ni asserts y apagado ACPI en post-orden (hijos antes que padres) sin assert de audio `RTKVHDA.sys` / `HDAudBus.sys`.
 
 ---
 

@@ -3,7 +3,7 @@
     <div class="chart-card">
       <div class="chart-header">
         <h3>{{ title }}</h3>
-        <span class="chart-sub">13 subsistemas · promedio {{ globalProgress }}%</span>
+        <span class="chart-sub">{{ subsystems.length }} subsistemas · promedio {{ globalProgress }}%</span>
       </div>
       <div class="hbar-list">
         <div v-for="s in sortedSubsystems" :key="s.id" class="hbar-row">
